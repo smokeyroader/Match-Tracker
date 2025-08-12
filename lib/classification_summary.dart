@@ -70,6 +70,8 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
   String div14Pct = '';
   String div14Class = '';
 
+  String fnOverride = '';
+
   //Call method to find and display all of the user's current classifications
   @override
   void initState() {
@@ -79,13 +81,13 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
     __getSummary('Limited (LTD)');
     __getSummary('Open (OPN)');
     __getSummary('Optical Sight Revolver (OSR)');
-    __getSummary('Pistol-Caliber Carbine Irons (PCCI)');
-    __getSummary('Pistol-Caliber Carbine Open (PCCO)');
+    __getSummary('Pistol Caliber Carbine Irons (PCCI)');
+    __getSummary('Pistol Caliber Carbine Optics (PCCO)');
     __getSummary('Production (PROD)');
     __getSummary('Rimfire Pistol Irons (RFPI)');
-    __getSummary('Rimfire Pistol Open (RFPO)');
+    __getSummary('Rimfire Pistol Optics (RFPO)');
     __getSummary('Rimfire Rifle Irons (RFRI)');
-    __getSummary('Rimfire Rifle Open (RFRO)');
+    __getSummary('Rimfire Rifle Optics (RFRO)');
     __getSummary('Single Stack (SS)');
 
     super.initState();
@@ -98,8 +100,6 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
         title: const FittedBox(
           child: Text('Classification Summary'),
         ),
-        backgroundColor: Constants.mtGreen,
-        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -449,30 +449,6 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
-                    ),
-                    child: DivisionContainer(contents: div14),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div14Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(
-                      contents: div14Class,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Padding(
               padding: EdgeInsets.only(top: 4.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -485,7 +461,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                         'GM',
                         textAlign: TextAlign.left,
                         style: TextStyle(
-                          color: Constants.mtGreen,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Constants.mtGreen,
                         ),
                       ),
                     ),
@@ -497,7 +475,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                       child: Text(
                         '>= 95%',
                         style: TextStyle(
-                          color: Constants.mtGreen,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Constants.mtGreen,
                         ),
                       ),
                     ),
@@ -505,7 +485,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                 ],
               ),
             ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 SizedBox(
@@ -516,7 +496,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                       'M',
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
@@ -528,14 +510,16 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                     child: Text(
                       '>= 85%',
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 SizedBox(
@@ -546,7 +530,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                       'A',
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
@@ -558,14 +544,16 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                     child: Text(
                       '>= 75%',
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 SizedBox(
@@ -576,7 +564,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                       'B',
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
@@ -588,14 +578,16 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                     child: Text(
                       '>= 60%',
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 SizedBox(
@@ -606,7 +598,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                       'C',
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
@@ -618,22 +612,26 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                     child: Text(
                       '>= 40%',
                       style: TextStyle(
-                        color: Constants.mtGreen,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(
+            SizedBox(
               width: 150.0,
               height: 50.0,
               child: FittedBox(
                 child: Text(
-                  '*Overridden class',
+                  fnOverride,
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    color: Constants.mtGreen,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white
+                        : Constants.mtGreen,
                   ),
                 ),
               ),
@@ -644,7 +642,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
     );
   }
 
-  __getSummary(String div) async {
+  Future<void> __getSummary(String div) async {
     double peak5 = Constants.getPeak5(div);
     double peakShow = Constants.getPeakShow(div);
     double peakSH = Constants.getPeakSH(div);
@@ -665,9 +663,9 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
     //Check to see if user has overridden his calculated class and, if so,
     // use this class instead of the one calculated based on current best times.
     switch (div) {
-      case 'Rimfire Rifle Open (RFRO)':
+      case 'Rimfire Rifle Optics (RFRO)':
         divAbbrev = 'RFRO';
-        _getClassOverride('Rimfire Rifle Open (RFRO)').then((value) {
+        _getClassOverride('Rimfire Rifle Optics (RFRO)').then((value) {
           overriddenClass = value;
         });
         break;
@@ -679,23 +677,23 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
         });
         break;
 
-      case 'Pistol-Caliber Carbine Open (PCCO)':
+      case 'Pistol Caliber Carbine Optics (PCCO)':
         divAbbrev = 'PCCO';
-        _getClassOverride('Pistol-Caliber Carbine Open (PCCO)').then((value) {
+        _getClassOverride('Pistol Caliber Carbine Optics (PCCO)').then((value) {
           overriddenClass = value;
         });
         break;
 
-      case 'Pistol-Caliber Carbine Irons (PCCI)':
+      case 'Pistol Caliber Carbine Irons (PCCI)':
         divAbbrev = 'PCCI';
         _getClassOverride('Pistol-Caliber Carbine Irons (PCCI)').then((value) {
           overriddenClass = value;
         });
         break;
 
-      case 'Rimfire Pistol Open (RFPO)':
+      case 'Rimfire Pistol Optics (RFPO)':
         divAbbrev = 'RFPO';
-        _getClassOverride('Rimfire Pistol Open (RFPO)').then((value) {
+        _getClassOverride('Rimfire Pistol Optics (RFPO)').then((value) {
           overriddenClass = value;
         });
         break;
@@ -825,6 +823,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
 
           if (overriddenClass != '') {
             div1Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div1Class = _calcClass(totalPeak, totalBest);
           }
@@ -833,6 +832,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div2Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div2Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div2Class = _calcClass(totalPeak, totalBest);
           }
@@ -841,6 +841,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div3Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div3Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div3Class = _calcClass(totalPeak, totalBest);
           }
@@ -849,6 +850,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div4Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div4Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div4Class = _calcClass(totalPeak, totalBest);
           }
@@ -857,6 +859,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div5Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div5Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div5Class = _calcClass(totalPeak, totalBest);
           }
@@ -865,6 +868,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div6Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div6Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div6Class = _calcClass(totalPeak, totalBest);
           }
@@ -873,6 +877,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div7Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div7Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div7Class = _calcClass(totalPeak, totalBest);
           }
@@ -881,6 +886,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div8Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div8Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div8Class = _calcClass(totalPeak, totalBest);
           }
@@ -889,6 +895,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div9Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div9Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div9Class = _calcClass(totalPeak, totalBest);
           }
@@ -897,6 +904,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div10Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div10Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div10Class = _calcClass(totalPeak, totalBest);
           }
@@ -906,6 +914,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
 
           if (overriddenClass != '') {
             div11Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div11Class = _calcClass(totalPeak, totalBest);
           }
@@ -914,6 +923,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div12Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div12Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div12Class = _calcClass(totalPeak, totalBest);
           }
@@ -922,6 +932,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div13Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div13Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div13Class = _calcClass(totalPeak, totalBest);
           }
@@ -930,6 +941,7 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           div14Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
           if (overriddenClass != '') {
             div14Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
           } else {
             div14Class = _calcClass(totalPeak, totalBest);
           }
@@ -979,13 +991,19 @@ class DivisionContainer extends StatelessWidget {
     return SizedBox(
       width: 95.0,
       height: 22.0,
-      child: FittedBox(
-        child: Text(
-          contents,
-          textAlign: TextAlign.left,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            color: Constants.mtGreen,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 42.0),
+        child: FittedBox(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            contents,
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : Constants.mtGreen,
+            ),
           ),
         ),
       ),

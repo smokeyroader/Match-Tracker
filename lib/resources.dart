@@ -26,7 +26,7 @@ class ResourcesState extends State<Resources> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      // backgroundColor: Colors.white,
       appBar: AppBar(
         title: const FittedBox(
           child: Text(
@@ -257,10 +257,13 @@ class DisplayText extends StatelessWidget {
     return Text(
       text,
       textAlign: TextAlign.center,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.bold,
-        color: Constants.mtGreen,
+        color: Theme.of(context).brightness ==
+            Brightness.dark
+            ? Colors.greenAccent
+            : Constants.mtGreen,
       ),
     );
   }

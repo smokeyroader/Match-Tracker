@@ -1,33 +1,47 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
 import 'package:flutter/services.dart';
 import 'constants.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
 import 'database_helper.dart';
 import 'today_text_field.dart';
 
 class BestStrings extends StatefulWidget {
   final String currentDivision;
   final String currBest5;
+  final String currClass5;
   final String currBestShow;
+  final String currClassShow;
   final String currBestSH;
+  final String currClassSH;
   final String currBestOL;
+  final String currClassOL;
   final String currBestAcc;
+  final String currClassAcc;
   final String currBestPend;
+  final String currClassPend;
   final String currBestSpeed;
+  final String currClassSpeed;
   final String currBestRound;
+  final String currClassRound;
 
   const BestStrings({
     super.key,
     required this.currentDivision,
     required this.currBest5,
+    required this.currClass5,
     required this.currBestShow,
+    required this.currClassShow,
     required this.currBestSH,
+    required this.currClassSH,
     required this.currBestOL,
+    required this.currClassOL,
     required this.currBestAcc,
+    required this.currClassAcc,
     required this.currBestPend,
+    required this.currClassPend,
     required this.currBestSpeed,
+    required this.currClassSpeed,
     required this.currBestRound,
+    required this.currClassRound,
   });
 
   @override
@@ -145,7 +159,7 @@ class BestStringsState extends State<BestStrings> {
     peakRound = Constants.getPeakRound(widget.currentDivision);
 
     switch (widget.currentDivision) {
-      case 'Rimfire Rifle Open (RFRO)':
+      case 'Rimfire Rifle Optics (RFRO)':
         divAbbrev = 'RFROSTR';
         break;
 
@@ -153,15 +167,15 @@ class BestStringsState extends State<BestStrings> {
         divAbbrev = 'RFRISTR';
         break;
 
-      case 'Pistol-Caliber Carbine Open (PCCO)':
+      case 'Pistol Caliber Carbine Optics (PCCO)':
         divAbbrev = 'PCCOSTR';
         break;
 
-      case 'Pistol-Caliber Carbine Irons (PCCI)':
+      case 'Pistol Caliber Carbine Irons (PCCI)':
         divAbbrev = 'PCCISTR';
         break;
 
-      case 'Rimfire Pistol Open (RFPO)':
+      case 'Rimfire Pistol Optics (RFPO)':
         divAbbrev = 'RFPOSTR';
         break;
 
@@ -236,8 +250,6 @@ class BestStringsState extends State<BestStrings> {
             'Track Best Strings',
           ),
         ),
-        backgroundColor: Constants.mtGreen,
-        foregroundColor: Colors.white,
         actions: const <Widget>[],
       ),
 
@@ -265,6 +277,10 @@ class BestStringsState extends State<BestStrings> {
                         Padding(
                           padding: const EdgeInsets.all(2.0),
                           child: Card(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Constants.mtGreen
+                                    : Colors.white,
                             elevation: 8,
                             shadowColor: Constants.mtGreen,
                             child: Padding(
@@ -272,10 +288,13 @@ class BestStringsState extends State<BestStrings> {
                                   top: 4, bottom: 4, left: 8, right: 8),
                               child: Text(
                                 widget.currentDivision,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Constants.mtGreen,
+                                  color: Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.white
+                                      : Constants.mtGreen,
                                 ),
                               ),
                             ),
@@ -348,30 +367,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    '5 to Go',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBest5,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          '5 to Go',
+                          widget.currBest5,
+                          widget.currClass5,
                         ),
                         SizedBox(
                           width: 60,
@@ -386,11 +385,7 @@ class BestStringsState extends State<BestStrings> {
                             ],
                           )),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: TodayTime(
-                              Colors.black, _controller5STR, _focus5STR),
-                        ),
+                        TodayTime(Colors.black, _controller5STR, _focus5STR),
                         Padding(
                           padding: const EdgeInsets.only(right: 8.0),
                           child: SizedBox(
@@ -417,29 +412,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  child: Text(
-                                    'Showdown',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestShow,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Showdown',
+                          widget.currBestShow,
+                          widget.currClassShow,
                         ),
                         SizedBox(
                           width: 60,
@@ -482,35 +458,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(left: 12.0),
-                                    child: Text(
-                                      'Smoke&Hope',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestSH,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                ),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Smoke&Hope',
+                          widget.currBestSH,
+                          widget.currClassSH,
                         ),
                         SizedBox(
                           width: 60,
@@ -552,29 +503,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  child: Text(
-                                    'Outer Limits',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestOL,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Outer Limits',
+                          widget.currBestOL,
+                          widget.currClassOL,
                         ),
                         SizedBox(
                           width: 60,
@@ -616,30 +548,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    'Accelerator',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestAcc,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Accelerator',
+                          widget.currBestAcc,
+                          widget.currClassAcc,
                         ),
                         SizedBox(
                           width: 60,
@@ -682,29 +594,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    'Pendulum',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestPend,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Pendulum',
+                          widget.currBestPend,
+                          widget.currClassPend,
                         ),
                         SizedBox(
                           width: 60,
@@ -747,33 +640,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(left: 12.0),
-                                    child: Text(
-                                      'Speed Option',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestSpeed,
-                                style: const TextStyle(fontSize: 14),
-                              ),
-                            ],
-                          ),
+                        stageDetails(
+                          'Speed Option',
+                          widget.currBestSpeed,
+                          widget.currClassSpeed,
                         ),
                         SizedBox(
                           width: 60,
@@ -816,29 +686,10 @@ class BestStringsState extends State<BestStrings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        SizedBox(
-                          width: 90,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                child: FittedBox(
-                                  child: Text(
-                                    'Roundabout',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                widget.currBestRound,
-                                style: const TextStyle(fontSize: 14),
-                              )
-                            ],
-                          ),
+                        stageDetails(
+                          'Roundabout',
+                          widget.currBestRound,
+                          widget.currClassRound,
                         ),
                         SizedBox(
                           width: 60,
@@ -975,16 +826,13 @@ class BestStringsState extends State<BestStrings> {
                           Padding(
                             padding: const EdgeInsets.only(right: 8.0),
                             child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                  shape: const StadiumBorder(), backgroundColor: Colors.white,
-                                  side: const BorderSide(
-                                    width: 1,
-                                    color: Constants.mtGreen,
-                                  )),
-                              child: const Text(
+                              child: Text(
                                 'Clear',
                                 style: TextStyle(
-                                  color: Constants.mtGreen,
+                                  color: Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.white
+                                      : Constants.mtGreen,
                                 ),
                               ),
                               onPressed: () {
@@ -1003,7 +851,39 @@ class BestStringsState extends State<BestStrings> {
     );
   }
 
-  Future<void> _focus5Listener() async {
+  SizedBox stageDetails(
+    String stage,
+    bestStage,
+    cclass,
+  ) {
+    return SizedBox(
+      width: 90,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SizedBox(
+            height: 20,
+            child: FittedBox(
+              fit: BoxFit.fitHeight,
+              child: Text(
+                stage,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          Text(
+            '$bestStage$cclass',
+            style: const TextStyle(fontSize: 14),
+          ),
+        ],
+      ),
+    );
+  }
+
+  _focus5Listener() {
     if (_focus5STR.hasFocus) {
       _controller5STR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controller5STR.text.length);
@@ -1023,7 +903,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusShowListener() async {
+  _focusShowListener() {
     if (_focusShowSTR.hasFocus) {
       _controllerShowSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerShowSTR.text.length);
@@ -1042,7 +922,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusSHListener() async {
+  _focusSHListener() {
     if (_focusSHSTR.hasFocus) {
       _controllerSHSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerSHSTR.text.length);
@@ -1061,7 +941,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusOLListener() async {
+  _focusOLListener() {
     if (_focusOLSTR.hasFocus) {
       _controllerOLSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerOLSTR.text.length);
@@ -1080,7 +960,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusAccListener() async {
+  _focusAccListener() {
     if (_focusAccSTR.hasFocus) {
       _controllerAccSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerAccSTR.text.length);
@@ -1099,7 +979,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusPendListener() async {
+  _focusPendListener() {
     if (_focusPendSTR.hasFocus) {
       _controllerPendSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerPendSTR.text.length);
@@ -1118,7 +998,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusSpeedListener() async {
+  _focusSpeedListener() {
     if (_focusSpeedSTR.hasFocus) {
       _controllerSpeedSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerSpeedSTR.text.length);
@@ -1138,7 +1018,7 @@ class BestStringsState extends State<BestStrings> {
     }
   }
 
-  Future<void> _focusRoundListener() async {
+  _focusRoundListener() {
     if (_focusRoundSTR.hasFocus) {
       _controllerRoundSTR.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerRoundSTR.text.length);
@@ -1226,61 +1106,99 @@ class BestStringsState extends State<BestStrings> {
     });
   }
 
-  void _clearBestSingles() {
-    Alert(
-      context: context,
-      type: AlertType.none,
-      title: "Confirm...",
-      desc: "This will clear all \"Best Single\" times and cannot be undone.",
-      buttons: [
-        DialogButton(
-          width: 20,
-          color: Colors.green,
-          child: const Text(
-            "Cancel",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        DialogButton(
-          color: Colors.green,
-          onPressed: () {
-            setState(() {
-              _controller5STR.text = '';
-              _controllerShowSTR.text = '';
-              _controllerSHSTR.text = '';
-              _controllerOLSTR.text = '';
-              _controllerAccSTR.text = '';
-              _controllerPendSTR.text = '';
-              _controllerSpeedSTR.text = '';
-              _controllerRoundSTR.text = '';
+  _clearBestSingles() {
+    return showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Clear string times?',
+              ),
+            ),
+            contentPadding: EdgeInsets.only(
+              left: 10,
+              right: 10,
+            ),
+            children: [
+              SizedBox(
+                height: 10,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                child: Text(
+                  'This will clear all "Best Single" times and cannot be undone.',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              SizedBox(
+                height: 20,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 25.0,
+                  right: 25.0,
+                  bottom: 20,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context), //Add action
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                        child: Text('No'),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          _controller5STR.text = '';
+                          _controllerShowSTR.text = '';
+                          _controllerSHSTR.text = '';
+                          _controllerOLSTR.text = '';
+                          _controllerAccSTR.text = '';
+                          _controllerPendSTR.text = '';
+                          _controllerSpeedSTR.text = '';
+                          _controllerRoundSTR.text = '';
 
-              bestStage5 = '';
-              bestStageShow = '';
-              bestStageSH = '';
-              bestStageOL = '';
-              bestStageAcc = '';
-              bestStagePend = '';
-              bestStageSpeed = '';
-              bestStageRound = '';
+                          bestStage5 = '';
+                          bestStageShow = '';
+                          bestStageSH = '';
+                          bestStageOL = '';
+                          bestStageAcc = '';
+                          bestStagePend = '';
+                          bestStageSpeed = '';
+                          bestStageRound = '';
 
-              bestMatchTime = '';
-              matchPct = '';
-              bestMatchClass = '';
-              totPeak = '';
+                          bestMatchTime = '';
+                          matchPct = '';
+                          bestMatchClass = '';
+                          totPeak = '';
 
-              _saveStringTimes();
-            });
-            Navigator.pop(context);
-          },
-          width: 20,
-          child: const Text(
-            "Clear",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ),
-      ],
-    ).show();
+                          _saveStringTimes();
+                        });
+                        Navigator.pop(context);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                        child: Text(
+                          'Yes',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            ],
+          );
+        });
   }
 
   String _calcBestStage(double peak, String timeText, int stringNum) {
@@ -1337,11 +1255,13 @@ class BestStringsState extends State<BestStrings> {
           _controllerSHSTR.text = stringTimes!.smokeAndHope;
           bestStageSH = _calcBestStage(peakSH, stringTimes.smokeAndHope, 4);
         }
-        if (stringTimes?.outerLimits != '' && stringTimes?.outerLimits != null) {
+        if (stringTimes?.outerLimits != '' &&
+            stringTimes?.outerLimits != null) {
           _controllerOLSTR.text = stringTimes!.outerLimits;
           bestStageOL = _calcBestStage(peakOL, stringTimes.outerLimits, 3);
         }
-        if (stringTimes?.accelerator != '' && stringTimes?.accelerator != null) {
+        if (stringTimes?.accelerator != '' &&
+            stringTimes?.accelerator != null) {
           _controllerAccSTR.text = stringTimes!.accelerator;
           bestStageAcc = _calcBestStage(peakAcc, stringTimes.accelerator, 4);
         }
@@ -1349,7 +1269,8 @@ class BestStringsState extends State<BestStrings> {
           _controllerPendSTR.text = stringTimes!.pendulum;
           bestStagePend = _calcBestStage(peakPend, stringTimes.pendulum, 4);
         }
-        if (stringTimes?.speedOption != '' && stringTimes?.speedOption != null) {
+        if (stringTimes?.speedOption != '' &&
+            stringTimes?.speedOption != null) {
           _controllerSpeedSTR.text = stringTimes!.speedOption;
           bestStageSpeed =
               _calcBestStage(peakSpeed, stringTimes.speedOption, 4);

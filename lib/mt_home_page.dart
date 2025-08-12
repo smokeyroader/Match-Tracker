@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -12,7 +11,6 @@ import 'resources.dart';
 import 'classification_summary.dart';
 
 class MatchTrackerHomePage extends StatefulWidget {
-  // const MatchTrackerHomePage({Key? key}) : super(key: key);
   const MatchTrackerHomePage({super.key});
 
   @override
@@ -124,14 +122,10 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
           title: const FittedBox(
             child: Text('Steel Challenge Match Tracker'),
           ),
-          backgroundColor: Constants.mtGreen,
-          foregroundColor: Colors.white,
+          //Add menu icon to AppBar
           actions: <Widget>[
             FittedBox(
               child: PopupMenuButton<String>(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
                 onSelected: mainMenuChoiceAction,
                 itemBuilder: (BuildContext context) {
                   return Constants.mainMenuChoices.map((String choice) {
@@ -159,6 +153,11 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
                   Padding(
                     padding: const EdgeInsets.only(top: 48.0),
                     child: DropdownButton<String>(
+                      dropdownColor:
+                          Theme.of(context).brightness == Brightness.dark
+                              ? Colors.grey[900]
+                              : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
                       value: dropdownValue,
                       onChanged: (String? newValue) {
                         if (newValue != 'Select Division') {
@@ -243,7 +242,7 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
                     height: 14,
                   ),
                   const Text(
-                    'Version 2.2.8',
+                    'Version 2.3.0',
                     style: TextStyle(fontSize: 16.0),
                   ),
                 ],
@@ -252,6 +251,7 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
           ),
         ),
       ),
+      // ),
     );
   }
 
@@ -259,27 +259,23 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
   void showRecents(String div) {
     if (firstRecent == '') {
       firstRecent = div;
-      dropdownValue = 'Select Division';
     } else {
       if (secondRecent == '' && firstRecent != div) {
         secondRecent = div;
-        dropdownValue = 'Select Division';
       } else {
         if (thirdRecent == '' && firstRecent != div && secondRecent != div) {
           thirdRecent = div;
-          dropdownValue = 'Select Division';
         } else {
           if (fourthRecent == '' &&
               firstRecent != div &&
               secondRecent != div &&
               thirdRecent != div) {
             fourthRecent = div;
-            dropdownValue = 'Select Division';
           }
         }
       }
     }
-
+    dropdownValue = 'Select Division';
     startTracking(div);
   }
 
@@ -294,47 +290,51 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
   }
 
   //Take actions in response to selections from home screen main menu.
-  Future<void> mainMenuChoiceAction(String choice) async {
+  void mainMenuChoiceAction(String choice) async {
     switch (choice) {
       case 'Clear Recent/Saved Guns':
         gunsCleared = true;
-        //Clear any guns from the list and save the empty list to Shared Preferences.
-        setState(() {
-          firstRecent = '';
-          secondRecent = '';
-          thirdRecent = '';
-          fourthRecent = '';
-          dropdownValue = 'Select Division';
-          saveRecents(firstRecent, secondRecent, thirdRecent, fourthRecent);
-        });
-        const snackBar = SnackBar(
-          backgroundColor: Constants.mtGreen,
-          content: Text(
-            'Recent and saved guns cleared.',
-            textAlign: TextAlign.center,
-          ),
-        );
-        ScaffoldMessenger.of(context).showSnackBar(snackBar);
         if (appSounds == 'On') {
           await player.setAsset('sounds/ding.mp3');
           player.play();
+          //Clear any guns from the list and save the empty list to Shared Preferences.
+          setState(() {
+            firstRecent = '';
+            secondRecent = '';
+            thirdRecent = '';
+            fourthRecent = '';
+            dropdownValue = 'Select Division';
+            saveRecents(firstRecent, secondRecent, thirdRecent, fourthRecent);
+          });
+          const snackBar = SnackBar(
+            duration: Duration(seconds: 2),
+            content: Text(
+              'Recent and saved guns cleared.',
+              textAlign: TextAlign.center,
+            ),
+          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(snackBar);
+          }
         }
 
         break;
 
       case 'Save Recent Guns':
         {
-          const snackBar = SnackBar(
-            backgroundColor: Constants.mtGreen,
-            content: Text(
-              'Recent guns saved.',
-              textAlign: TextAlign.center,
-            ),
-          );
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
           if (appSounds == 'On') {
             await player.setAsset('sounds/ding.mp3');
             player.play();
+            const snackBar = SnackBar(
+              duration: Duration(seconds: 2),
+              content: Text(
+                'Recent guns saved.',
+                textAlign: TextAlign.center,
+              ),
+            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(snackBar);
+            }
           }
           saveRecents(firstRecent, secondRecent, thirdRecent, fourthRecent);
         }
@@ -352,56 +352,69 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
         break;
 
       case 'App Sounds On/Off':
+        //Flip current sound status
         {
           if (appSounds == 'On') {
-            //If sounds are on, turn them off.
             setSoundStatus('Off');
+            await player.setAsset('sounds/sound_off_2.mp3');
+            player.play();
 
             var snackbar = const SnackBar(
-              backgroundColor: Constants.mtGreen,
+              duration: Duration(seconds: 2),
               content: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('App sounds off', textAlign: TextAlign.center),
+                  Text(
+                    'App sounds off',
+                    textAlign: TextAlign.center,
+                  ),
                   Padding(
                     padding: EdgeInsets.only(left: 8.0),
                     child: SizedBox(
                       height: 20,
                       width: 50,
-                      child: FaIcon(Icons.volume_off_sharp),
+                      child: FaIcon(
+                        Icons.volume_off_sharp,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
               ),
             );
-            ScaffoldMessenger.of(context).showSnackBar(snackbar);
-
-            await player.setAsset('sounds/sound_off_2.mp3');
-            player.play();
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(snackbar);
+            }
           } else {
-            //If they're not on, they must be off, so turn them on.
             setSoundStatus('On');
+            await player.setAsset('sounds/ding.mp3');
+            player.play();
             var snackBar = const SnackBar(
-              backgroundColor: Constants.mtGreen,
+              duration: Duration(seconds: 2),
               content: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('App sounds on', textAlign: TextAlign.center),
+                  Text(
+                    'App sounds on',
+                  ),
                   Padding(
                     padding: EdgeInsets.only(left: 8.0),
                     child: SizedBox(
                       height: 20,
                       width: 30,
-                      child: FaIcon(Icons.volume_up_sharp),
+                      child: FaIcon(
+                        Icons.volume_up_sharp,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   // ),
                 ],
               ),
             );
-            ScaffoldMessenger.of(context).showSnackBar(snackBar);
-            await player.setAsset('sounds/ding.mp3');
-            player.play();
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(snackBar);
+            }
           }
           getSoundStatus().then((value) {
             appSounds = value;
@@ -438,9 +451,8 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
         //Access required privacy policy
         showAboutDialog(
             context: context,
-            // applicationIcon: Image.asset('images/mt_logo_small.png'),
             applicationName: 'Steel Challenge Match Tracker',
-            applicationVersion: 'Version 2.2.8 (January 2025)',
+            applicationVersion: 'Version 2.3.0 ([Month] 2025)',
             applicationLegalese:
                 'Copyright \u00a9 2018-2025 Smokey Road Software',
             children: <Widget>[
@@ -515,85 +527,137 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
   }
 
   //Show alert if a division isn't selected.
-  _noDivisionAlert(context) {
-    Alert(
-      context: context,
-      style: const AlertStyle(
-          isButtonVisible: false,
-          titleStyle: TextStyle(color: Constants.mtGreen)),
-      title: 'Oops!',
-      desc: 'You must select a division or tap a previous division.',
-    ).show();
+  void _noDivisionAlert(context) {
+    showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'You must select a division or tap a previous division.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            children: [
+              Column(children: [
+                SizedBox(
+                  height: 20,
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: 10.0,
+                      right: 10.0,
+                    ),
+                    child: Text(
+                      'OK',
+                    ),
+                  ),
+                )
+              ])
+            ],
+          );
+        });
   }
 
 //Method to allow competitors to remove guns from the list of recent
-//or saved guns. This does not affect any saved guns unless the user
+//guns. This does not affect any saved guns unless the user
 //saves the new list of guns (without the deleted ones). Method is called
 //by pressing and holding the name of the division to be removed.
 
-  _divDeleteAlert(context, String division) {
+  void _divDeleteAlert(context, String division) {
     division = division;
-    Alert(context: context, desc: 'Remove $division from this list?', buttons: [
-      DialogButton(
-        width: 10,
-        color: Constants.mtGreen,
-        child: const Text(
-          "No",
-          style: TextStyle(color: Colors.white, fontSize: 14),
-        ),
-        onPressed: () => Navigator.pop(context),
-      ),
-      DialogButton(
-        width: 20,
-        color: Constants.mtGreen,
-        child: const Text(
-          "Yes",
-          style: TextStyle(color: Colors.white, fontSize: 14),
-        ),
-        onPressed: () {
-          //Remove the selected division and adjust the list accordingly.
-          if (division == firstRecent) {
-            //Dismiss dialog
-            Navigator.pop(context);
+    showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Remove $division from this list?',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            children: [
+              SizedBox(
+                height: 20,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 25.0, right: 25.0),
+                child: Row(
+                  // mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 12.0,
+                          right: 12.0,
+                        ),
+                        child: Text(
+                          'No',
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 8.0,
+                          right: 8.0,
+                        ),
+                        child: Text(
+                          'Yes',
+                        ),
+                      ),
+                      onPressed: () {
+                        // Navigator.pop(context);
+                        if (division == firstRecent) {
+                          //Dismiss dialog
+                          Navigator.pop(context);
 
-            setState(() {
-              firstRecent = secondRecent;
-              secondRecent = thirdRecent;
-              thirdRecent = fourthRecent;
-              fourthRecent = '';
-            });
-          }
-          if (division == secondRecent) {
-            Navigator.pop(context);
-            setState(() {
-              secondRecent = thirdRecent;
-              thirdRecent = fourthRecent;
-              fourthRecent = '';
-            });
-          }
-          if (division == thirdRecent) {
-            Navigator.pop(context);
-            setState(() {
-              thirdRecent = fourthRecent;
-              fourthRecent = '';
-            });
-          }
-          if (division == fourthRecent) {
-            Navigator.pop(context);
-            setState(() => fourthRecent = '');
-          }
-        },
-      )
-    ]).show();
+                          setState(() {
+                            firstRecent = secondRecent;
+                            secondRecent = thirdRecent;
+                            thirdRecent = fourthRecent;
+                            fourthRecent = '';
+                          });
+                        }
+                        if (division == secondRecent) {
+                          Navigator.pop(context);
+                          setState(() {
+                            secondRecent = thirdRecent;
+                            thirdRecent = fourthRecent;
+                            fourthRecent = '';
+                          });
+                        }
+                        if (division == thirdRecent) {
+                          Navigator.pop(context);
+                          setState(() {
+                            thirdRecent = fourthRecent;
+                            fourthRecent = '';
+                          });
+                        }
+                        if (division == fourthRecent) {
+                          Navigator.pop(context);
+                          setState(() => fourthRecent = '');
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              )
+            ],
+          );
+        });
   }
 }
 
 class TextRecent extends StatelessWidget {
-  // const TextRecent({
-  //   Key? key,
-  //   required this.recent,
-  // }) : super(key: key);
-
   const TextRecent({
     super.key,
     required this.recent,
@@ -606,8 +670,7 @@ class TextRecent extends StatelessWidget {
     return FittedBox(
       child: Text(
         ' $recent ',
-        style: const TextStyle(
-          color: Colors.black,
+        style: TextStyle(
           fontSize: 20.0,
         ),
       ),

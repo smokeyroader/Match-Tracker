@@ -28,11 +28,10 @@ class ClassTracker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (currClass == 'GM') {
-      timeCuts = 'Congratulations on your achievement';
-    } else {
-      timeCuts = 'Time cuts needed to advance to:';
-    }
+    timeCuts = currClass == 'GM'
+        ? 'Congratulations on your achievement!'
+        : 'Time cuts needed to advance to:';
+
     showTimes();
 
     return SafeArea(
@@ -46,118 +45,113 @@ class ClassTracker extends StatelessWidget {
           backgroundColor: Constants.mtGreen,
           foregroundColor: Colors.white,
         ),
-        body: Container(
-          color: Colors.white,
-          child: Column(
-            children: <Widget>[
-              const SizedBox(
-                height: 50.0,
-              ),
-              FittedBox(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Center(
-                      child: Card(
-                        elevation: 8,
-                        shadowColor: Constants.mtGreen,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                              top: 4, bottom: 4, left: 8, right: 8),
-                          child: Text(
-                            division,
-                            style: const TextStyle(
-                              fontSize: 18.0,
-                              fontWeight: FontWeight.bold,
-                              color: Constants.mtGreen,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Row(
+        body: Column(
+          children: <Widget>[
+            const SizedBox(
+              height: 50.0,
+            ),
+            FittedBox(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10.0),
-                    child: Card(
-                      elevation: 8,
-                      shadowColor: Constants.mtGreen,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                            top: 4, bottom: 4, left: 8, right: 8),
-                        child: Text(
-                          'Current Class:  $currClass',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Constants.mtGreen,
-                          ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                          top: 4, bottom: 4, left: 8, right: 8),
+                      child: Text(
+                        division,
+                        style: TextStyle(
+                          fontSize: 18.0,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.greenAccent
+                              : Constants.mtGreen,
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(
-                height: 40.0,
-              ),
-              _ClassText(
-                contents: timeCuts,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20.0),
-                child: _ClassText(
-                  contents: class1,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 10.0),
-                child: _ClassText(
-                  contents: class2,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 10.0),
-                child: _ClassText(
-                  contents: class3,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 10.0),
-                child: _ClassText(
-                  contents: class4,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 10.0),
-                child: _ClassText(
-                  contents: class5,
-                ),
-              ),
-              const Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        'Note: At least four classifier stages are required for a valid SCSA classification. The above times will be most valid after all classifier stages have been completed.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Constants.mtGreen,
-                        ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 10.0),
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                        top: 4, bottom: 4, left: 8, right: 8),
+                    child: Text(
+                      'Current Class:  $currClass',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.greenAccent
+                            : Constants.mtGreen,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              )
-            ],
-          ),
+              ],
+            ),
+            const SizedBox(
+              height: 40.0,
+            ),
+            _ClassText(
+              contents: timeCuts,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 20.0),
+              child: _ClassText(
+                contents: class1,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: _ClassText(
+                contents: class2,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: _ClassText(
+                contents: class3,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: _ClassText(
+                contents: class4,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: _ClassText(
+                contents: class5,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text(
+                      'Note: At least four classifier stages are required for a valid SCSA classification. The above times will be most valid after all classifier stages have been completed.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.greenAccent
+                            : Constants.mtGreen,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          ],
         ),
       ),
     );
@@ -247,10 +241,12 @@ class _ClassText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       contents,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.bold,
-        color: Constants.mtGreen,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Colors.white
+            : Constants.mtGreen,
       ),
     );
   }

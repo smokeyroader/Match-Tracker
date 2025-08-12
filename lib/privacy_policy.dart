@@ -9,8 +9,6 @@ class Privacy extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(
           title: const Text('Privacy Policy'),
-          backgroundColor: Constants.mtGreen,
-          foregroundColor: Colors.white,
         ),
         body: Padding(
           padding: const EdgeInsets.all(12.0),
@@ -20,10 +18,12 @@ class Privacy extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   RichText(
-                    text: const TextSpan(
+                    text: TextSpan(
                       style: TextStyle(
                         fontSize: 14.0,
-                        color: Colors.black,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Colors.black,
                       ),
                       children: <TextSpan>[
                         TextSpan(
@@ -31,6 +31,10 @@ class Privacy extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 20.0,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.greenAccent
+                                    : Constants.mtGreen,
                           ),
                         ),
                         TextSpan(
@@ -43,6 +47,10 @@ class Privacy extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 20.0,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.greenAccent
+                                    : Constants.mtGreen,
                           ),
                         ),
                         TextSpan(
@@ -56,13 +64,17 @@ class Privacy extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 20.0,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.greenAccent
+                                    : Constants.mtGreen,
                           ),
                         ),
                         TextSpan(
                           style: TextStyle(fontSize: 18.0),
                           text:
-                              'Your privacy is ensured by the fact that any data generated as you use the app '
-                              'is contained solely within the app itself or on your device '
+                              'Your privacy is ensured by the fact that any data generated as you use '
+                              'the Match Tracker app is contained solely within the app itself or on your device '
                               'and is therefore available only to you.\r\n\n',
                         ),
                         TextSpan(
@@ -70,6 +82,10 @@ class Privacy extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 20.0,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.greenAccent
+                                    : Constants.mtGreen,
                           ),
                         ),
                         TextSpan(
@@ -87,6 +103,10 @@ class Privacy extends StatelessWidget {
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
                             fontSize: 20.0,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? Colors.greenAccent
+                                    : Constants.mtGreen,
                           ),
                         ),
                         TextSpan(

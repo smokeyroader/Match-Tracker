@@ -150,14 +150,14 @@ class StageTimes {
 class StringTimes {
   int? id;
 
-  late String fiveToGo = '';
-  late String showdown = '';
-  late String smokeAndHope = '';
-  late String outerLimits = '';
-  late String accelerator = '';
-  late String pendulum = '';
-  late String speedOption = '';
-  late String roundabout = '';
+  String fiveToGo = '';
+  String showdown = '';
+  String smokeAndHope = '';
+  String outerLimits = '';
+  String accelerator = '';
+  String pendulum = '';
+  String speedOption = '';
+  String roundabout = '';
 
   StringTimes();
 
@@ -268,7 +268,6 @@ class DatabaseHelper {
 
   //Method to update the database when a new version is introduced
   _onUpgrade(Database  db, int  oldVersion, int  newVersion) async {
-     // debugPrint('_onUpgrade called: Database Version onUpgrade: OLD: $oldVersion NEW: $newVersion');
 
   //Provide for any current and subsequent upgrades
     switch (oldVersion) {

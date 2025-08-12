@@ -23,49 +23,55 @@ class TodayTimeState extends State<TodayTime> {
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.contain,
-      child: SizedBox(
-        height: 20,
-        width: 60,
-        child: TextField(
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: 16.0,
-            color: widget.color,
-            fontWeight: widget.color == Colors.green
-                ? FontWeight.bold
-                : FontWeight.normal,
-          ),
-          controller: widget.controller,
-          focusNode: widget.focusNode,
-          decoration: const InputDecoration.collapsed(
-            hintText: null,
-            border: OutlineInputBorder(),
-          ),
-          textInputAction: TextInputAction.done,
-          inputFormatters: [
-            LengthLimitingTextInputFormatter(5),
-            FilteringTextInputFormatter.deny(RegExp('[\\-|,.\\ ]')),
-          ],
-          keyboardType: const TextInputType.numberWithOptions(decimal: false),
-          onChanged: (text) {
-            autoFormat(widget.controller);
-          },
+    //Make sure that in dark mode the best times are still shown in green
+    Color bestColor =
+        widget.color == Colors.green ? Colors.green : Colors.white;
+
+    return SizedBox(
+      height: 20,
+      width: 60,
+      child: TextField(
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        style: TextStyle(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? bestColor
+              : widget.color,
+          fontSize: 16.0,
+          fontWeight:
+              bestColor == Colors.green ? FontWeight.bold : FontWeight.normal,
+              height: 1.5,
         ),
+        controller: widget.controller,
+        focusNode: widget.focusNode,
+        decoration: const InputDecoration.collapsed(
+          hintText: null,
+          border: OutlineInputBorder(),
+        ),
+        textInputAction: TextInputAction.done,
+        //The following is honored on iOS devices but only on some Android devices.
+        keyboardAppearance: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(5),
+          FilteringTextInputFormatter.deny(RegExp('[\\-|,.\\ ]')),
+        ],
+        keyboardType: const TextInputType.numberWithOptions(decimal: false),
+        onChanged: (text) {
+          autoFormat(widget.controller);
+        },
       ),
     );
   }
 
 //  *******************************************************
-//Method to automatically add decimal to time inputs
+// Method to automatically add decimal to time inputs
 
   void autoFormat(TextEditingController controller) {
     //Text entry can go into infinite loop under some conditions, with the
     //system apparently failing to distinguish between system (programmatic)change and user change.
     //The ignoreChange switch is an attempt to address this.
-
     //If ignore change is false...
     if (!ignoreChange) {
       String text = controller.text;
@@ -75,7 +81,8 @@ class TodayTimeState extends State<TodayTime> {
         if (text.length <= 2) {
           text = '.$text';
         } else {
-          text = '${text.substring(0, text.length - 2)}.${text.substring(text.length - 2, text.length)}';
+          text =
+              '${text.substring(0, text.length - 2)}.${text.substring(text.length - 2, text.length)}';
         }
       }
       //Ignore changes made by the system
@@ -92,6 +99,5 @@ class TodayTimeState extends State<TodayTime> {
     }
     //Turn off ignore change to prepare for next text change
     ignoreChange = false;
-//  }
   }
 }

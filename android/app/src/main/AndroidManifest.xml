@@ -1,14 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 
-    android:versionCode='25'
-    android:versionName='2.2.8'
+    android:versionCode='27'
+    android:versionName='2.3.0'
     xmlns:tools="http://schemas.android.com/tools"
     package="com.precisionwrite.steelchallengeclasstracker">
 
+<!--    Version, name, and Sdk targets set for next version (curent
+        version is 2.2.8-->
 
-    <uses-sdk android:minSdkVersion="16"
-        android:targetSdkVersion="34"
-        android:maxSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="21"
+        android:targetSdkVersion="35"
+        android:maxSdkVersion="35" />
 
 
     <!-- io.flutter.app.FlutterApplication is an android.app.Application that

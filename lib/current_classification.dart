@@ -30,8 +30,6 @@ class CurrentClassification extends StatelessWidget {
         title: const Text(
           'Current Classifications',
         ),
-        backgroundColor: Constants.mtGreen,
-        foregroundColor: Colors.white,
       ),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -56,7 +54,8 @@ class CurrentClassification extends StatelessWidget {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    shape: const StadiumBorder(), backgroundColor: Colors.white,
+                    shape: const StadiumBorder(),
+                    backgroundColor: Colors.white,
                     side: const BorderSide(width: 1, color: Constants.mtGreen)),
                 child: const Text(
                   'Go',

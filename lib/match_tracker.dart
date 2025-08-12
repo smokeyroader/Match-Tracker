@@ -4,7 +4,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -50,18 +49,22 @@ class MatchTrackerState extends State<MatchTracker> {
   final TextEditingController _controllerSpeed = TextEditingController();
   final TextEditingController _controllerRound = TextEditingController();
 
+  final TextEditingController _editFieldController = TextEditingController();
+
   //Declare focusNodes to detect change in focus of TextFields.
-  late FocusNode _focus5;
-  late FocusNode _focusShow;
-  late FocusNode _focusSH;
-  late FocusNode _focusOL;
-  late FocusNode _focusAcc;
-  late FocusNode _focusPend;
-  late FocusNode _focusSpeed;
-  late FocusNode _focusRound;
+  final FocusNode _focus5 = FocusNode();
+  final FocusNode _focusShow = FocusNode();
+  final FocusNode _focusSH = FocusNode();
+  final FocusNode _focusOL = FocusNode();
+  final FocusNode _focusAcc = FocusNode();
+  final FocusNode _focusPend = FocusNode();
+  final FocusNode _focusSpeed = FocusNode();
+  final FocusNode _focusRound = FocusNode();
+
+  final FocusNode _focusEdit = FocusNode();
 
   String? showToday;
-  late String overriddenClass = '';
+  String overriddenClass = '';
 
   late String stageName;
 
@@ -83,14 +86,16 @@ class MatchTrackerState extends State<MatchTracker> {
   String bestClassSpeed = '';
   String bestClassRound = '';
 
-  late double peak5;
-  late double peakShow;
-  late double peakSH;
-  late double peakOL;
-  late double peakAcc;
-  late double peakPend;
-  late double peakSpeed;
-  late double peakRound;
+  late String divAbbrev = Constants.getDivAbbrev(widget.currentDivision);
+
+  late double peak5 = Constants.getPeak5(widget.currentDivision);
+  late double peakShow = Constants.getPeakShow(widget.currentDivision);
+  late double peakSH = Constants.getPeakSH(widget.currentDivision);
+  late double peakOL = Constants.getPeakOL(widget.currentDivision);
+  late double peakAcc = Constants.getPeakAcc(widget.currentDivision);
+  late double peakPend = Constants.getPeakPend(widget.currentDivision);
+  late double peakSpeed = Constants.getPeakSpeed(widget.currentDivision);
+  late double peakRound = Constants.getPeakRound(widget.currentDivision);
 
   late double diff;
   double timeShaved = 0.0;
@@ -117,7 +122,7 @@ class MatchTrackerState extends State<MatchTracker> {
 
   bool dialogShowing = false;
 
-// Permit changing today time font to green and bold if a new personal
+  // Permit changing today time font to green and bold if a new personal
 //best is entered.
 
   Color newBestColor5 = Colors.black;
@@ -129,21 +134,10 @@ class MatchTrackerState extends State<MatchTracker> {
   Color newBestColorSpeed = Colors.black;
   Color newBestColorRound = Colors.black;
 
-  late String divAbbrev;
-
   @override
   void initState() {
     player = AudioPlayer(); //Initialize audio player (from just_audio pkg.).
     super.initState();
-
-    _focus5 = FocusNode();
-    _focusShow = FocusNode();
-    _focusSH = FocusNode();
-    _focusOL = FocusNode();
-    _focusAcc = FocusNode();
-    _focusPend = FocusNode();
-    _focusSpeed = FocusNode();
-    _focusRound = FocusNode();
 
     //Check whether today times are shown (true) or hidden (false).
     _getShowHide().then((value) {
@@ -154,10 +148,6 @@ class MatchTrackerState extends State<MatchTracker> {
     _getClassOverride(widget.currentDivision).then((value) {
       overriddenClass = value;
     });
-
-    //Set division abbreviation to be used to access the correct table when
-    //saving and retrieving times.
-    divAbbrev = Constants.getDivAbbrev(widget.currentDivision);
 
     //Get and set best and today times from database.
     _getStageTimes();
@@ -198,42 +188,33 @@ class MatchTrackerState extends State<MatchTracker> {
     _controllerSpeed.dispose();
     _controllerRound.dispose();
 
+    _focusEdit.dispose();
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    //Get peak times for the division from constants class.
-    peak5 = Constants.getPeak5(widget.currentDivision);
-    peakShow = Constants.getPeakShow(widget.currentDivision);
-    peakSH = Constants.getPeakSH(widget.currentDivision);
-    peakOL = Constants.getPeakOL(widget.currentDivision);
-    peakAcc = Constants.getPeakAcc(widget.currentDivision);
-    peakPend = Constants.getPeakPend(widget.currentDivision);
-    peakSpeed = Constants.getPeakSpeed(widget.currentDivision);
-    peakRound = Constants.getPeakRound(widget.currentDivision);
-
-    //Display UI
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Match Tracker',
         ),
-        backgroundColor: Constants.mtGreen,
-        foregroundColor: Colors.white,
-        //Create popup menu (stacked dots at the right of AppBar)
-        //Menu is populated with a list from the Constants.dart file.
+        //Add menu icon to AppBar
         actions: <Widget>[
           PopupMenuButton<String>(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
             onSelected: _matchMenuChoiceAction,
             itemBuilder: (BuildContext context) {
               return Constants.matchMenuChoices.map((String choice) {
                 return PopupMenuItem<String>(
                   value: choice,
-                  child: Text(choice),
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: Text(
+                      choice,
+                      style: const TextStyle(fontSize: 16.0),
+                    ),
+                  ),
                 );
               }).toList();
             },
@@ -249,11 +230,10 @@ class MatchTrackerState extends State<MatchTracker> {
           FocusManager.instance.primaryFocus?.unfocus();
         },
         //Override both back buttons to save data when tapped even if the
-        //user has not tapped outside the last (focused) time text field.
+        //user has not tapped outside the last (focused) today time field.
         child: PopScope(
           canPop: false,
           onPopInvokedWithResult: (bool didpop, Object? result) async {
-            // debugPrint('PopScope called. Value of didpop is $didpop.');
             _onBackPressed(didpop);
           },
           child: Padding(
@@ -281,17 +261,25 @@ class MatchTrackerState extends State<MatchTracker> {
                             ),
                             child: FittedBox(
                               child: Card(
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Constants.mtGreen
+                                    : Colors.white,
                                 elevation: 8,
+                                // borderOnForeground: true,
                                 shadowColor: Constants.mtGreen,
                                 child: Padding(
                                   padding: const EdgeInsets.only(
                                       top: 4, bottom: 4, left: 8, right: 8),
                                   child: Text(
                                     widget.currentDivision,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
-                                      color: Constants.mtGreen,
+                                      color: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? Colors.white
+                                          : Constants.mtGreen,
                                     ),
                                   ),
                                 ),
@@ -362,7 +350,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -374,9 +362,9 @@ class MatchTrackerState extends State<MatchTracker> {
                                         },
                                       ),
                                     );
-                                    //Only play a sound if app sounds are 'On.'
+
                                     if (widget.appSounds == 'On') {
-                                      await player
+                                      player
                                           .setAsset('sounds/five_to_go_2.mp3');
                                       player.play();
                                     }
@@ -419,8 +407,8 @@ class MatchTrackerState extends State<MatchTracker> {
                               child: (Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: <Widget>[
-                                  bestStage('Five to Go', best5),
-                                  bestClass('Five to Go', best5, bestClass5),
+                                  bestStage('5 to Go', best5),
+                                  bestClass('5 to Go', best5, bestClass5),
                                 ],
                               )),
                             ),
@@ -472,7 +460,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -485,8 +473,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
-                                          .setAsset('sounds/showdown.mp3');
+                                      player.setAsset('sounds/showdown.mp3');
                                       player.play();
                                     }
                                   },
@@ -494,14 +481,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     height: 20,
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 4.0),
-                                        child: Text(
-                                          'Showdown',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      child: Text(
+                                        'Showdown',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -585,7 +569,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -598,7 +582,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
+                                      player
                                           .setAsset('sounds/smoke_n_hope.mp3');
                                       player.play();
                                     }
@@ -608,7 +592,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
                                       child: Padding(
-                                        padding: EdgeInsets.only(left: 24.0),
+                                        padding: EdgeInsets.only(left: 8.0),
                                         child: Text(
                                           'Smoke&Hope',
                                           style: TextStyle(
@@ -698,7 +682,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -711,7 +695,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
+                                      player
                                           .setAsset('sounds/outer_limits.mp3');
                                       player.play();
                                     }
@@ -720,14 +704,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     height: 20,
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 16.0),
-                                        child: Text(
-                                          'Outer Limits',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      child: Text(
+                                        'Outer Limits',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -811,7 +792,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -824,8 +805,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
-                                          .setAsset('sounds/accelerator.mp3');
+                                      player.setAsset('sounds/accelerator.mp3');
                                       player.play();
                                     }
                                   },
@@ -833,14 +813,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     height: 20,
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 12.0),
-                                        child: Text(
-                                          'Accelerator',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      child: Text(
+                                        'Accelerator',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -924,7 +901,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -937,8 +914,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
-                                          .setAsset('sounds/pendulum.mp3');
+                                      player.setAsset('sounds/pendulum.mp3');
                                       player.play();
                                     }
                                   },
@@ -946,14 +922,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     height: 20,
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 2.0),
-                                        child: Text(
-                                          'Pendulum',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      child: Text(
+                                        'Pendulum',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -1037,7 +1010,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -1050,7 +1023,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
+                                      player
                                           .setAsset('sounds/speed_option.mp3');
                                       player.play();
                                     }
@@ -1060,7 +1033,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
                                       child: Padding(
-                                        padding: EdgeInsets.only(left: 24.0),
+                                        padding: EdgeInsets.only(left: 8.0),
                                         child: Text(
                                           'Speed Option',
                                           style: TextStyle(
@@ -1150,7 +1123,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                 InkWell(
                                   highlightColor: Constants.mtGreen,
                                   borderRadius: BorderRadius.circular(20),
-                                  onTap: () async {
+                                  onTap: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -1163,8 +1136,7 @@ class MatchTrackerState extends State<MatchTracker> {
                                       ),
                                     );
                                     if (widget.appSounds == 'On') {
-                                      await player
-                                          .setAsset('sounds/roundabout.mp3');
+                                      player.setAsset('sounds/roundabout.mp3');
                                       player.play();
                                     }
                                   },
@@ -1172,14 +1144,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     height: 20,
                                     child: FittedBox(
                                       fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 16.0),
-                                        child: Text(
-                                          'Roundabout',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      child: Text(
+                                        'Roundabout',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ),
@@ -1508,18 +1477,8 @@ class MatchTrackerState extends State<MatchTracker> {
                                     left: 4.0,
                                   ),
                                   child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                        shape: const StadiumBorder(),
-                                        backgroundColor: Colors.white,
-                                        side: const BorderSide(
-                                          width: 1,
-                                          color: Constants.mtGreen,
-                                        )),
-                                    child: const Text(
+                                    child: Text(
                                       'Change Gun',
-                                      style: TextStyle(
-                                        color: Constants.mtGreen,
-                                      ),
                                     ),
                                     onPressed: () {
                                       //Hide keypad when leaving the page.
@@ -1567,21 +1526,11 @@ class MatchTrackerState extends State<MatchTracker> {
                                     right: 4.0,
                                   ),
                                   child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                        shape: const StadiumBorder(),
-                                        backgroundColor: Colors.white,
-                                        side: const BorderSide(
-                                          width: 1,
-                                          color: Constants.mtGreen,
-                                        )),
-                                    child: const Text(
+                                    child: Text(
                                       'Clear Today',
-                                      style: TextStyle(
-                                        color: Constants.mtGreen,
-                                      ),
                                     ),
                                     onPressed: () {
-                                      _confirmClearToday();
+                                      _confirmClearToday(context);
                                     },
                                   ),
                                 )
@@ -1603,7 +1552,7 @@ class MatchTrackerState extends State<MatchTracker> {
 
 //Update today and total times when TextFields lose focus.
 
-  Future<void> _focus5Listener() async {
+  _focus5Listener() {
     if (_focus5.hasFocus) {
       _controller5.selection =
           TextSelection(baseOffset: 0, extentOffset: _controller5.text.length);
@@ -1627,7 +1576,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusShowListener() async {
+  _focusShowListener() {
     if (_focusShow.hasFocus) {
       _controllerShow.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerShow.text.length);
@@ -1653,7 +1602,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusSHListener() async {
+  _focusSHListener() {
     if (_focusSH.hasFocus) {
       _controllerSH.selection =
           TextSelection(baseOffset: 0, extentOffset: _controllerSH.text.length);
@@ -1678,7 +1627,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusOLListener() async {
+  _focusOLListener() {
     if (_focusOL.hasFocus) {
       _controllerOL.selection =
           TextSelection(baseOffset: 0, extentOffset: _controllerOL.text.length);
@@ -1703,7 +1652,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusAccListener() async {
+  _focusAccListener() {
     if (_focusAcc.hasFocus) {
       _controllerAcc.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerAcc.text.length);
@@ -1729,7 +1678,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusPendListener() async {
+  _focusPendListener() {
     if (_focusPend.hasFocus) {
       _controllerPend.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerPend.text.length);
@@ -1755,7 +1704,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusSpeedListener() async {
+  _focusSpeedListener() {
     if (_focusSpeed.hasFocus) {
       _controllerSpeed.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerSpeed.text.length);
@@ -1781,7 +1730,7 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  Future<void> _focusRoundListener() async {
+  _focusRoundListener() {
     if (_focusRound.hasFocus) {
       _controllerRound.selection = TextSelection(
           baseOffset: 0, extentOffset: _controllerRound.text.length);
@@ -1809,220 +1758,291 @@ class MatchTrackerState extends State<MatchTracker> {
 
   //If shooter enters a time lower than the previous best, confirm that previous
   //best should be replaced.
-  _confirmNewBestTime(context, String name, String time, String textID) {
+  Future<void> _confirmNewBestTime(
+      context, String name, String time, String textID) {
     String stageName = name;
     String stageTime = time;
     String bestID = textID;
     dialogShowing = true;
 
-    Alert(
-      context: context,
-      type: AlertType.none,
-      title: "Confirm...",
-      desc: "Enter a new best time of $stageTime for $stageName?",
-      buttons: [
-        DialogButton(
-          color: Constants.mtGreen,
-          onPressed: () async {
-            dialogShowing = false;
-            if (widget.appSounds == 'On') {
-              await player.setAsset('sounds/success.mp3');
-              player.play();
-            }
-
-            //Calculate the day's time cuts from previous best, and add time cuts
-            //to previous time cut value and display total time cuts today at
-            //bottom center of screen.
-            switch (bestID) {
-              case '5':
-                diff = (double.parse(best5) - double.parse(stageTime));
-
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on 5 to Go!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                best5 = stageTime;
-                bestClass5 = _calcBestClass(peak5, stageTime);
-                newBestColor5 = Colors.green;
-                _calcOverall();
-
-                break;
-
-              case 'Show':
-                diff = (double.parse(bestShow) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Showdown!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestShow = stageTime;
-                bestClassShow = _calcBestClass(peakShow, stageTime);
-                newBestColorShow = Colors.green;
-                _calcOverall();
-
-                break;
-
-              case 'SH':
-                diff = (double.parse(bestSH) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Smoke & Hope!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestSH = stageTime;
-                bestClassSH = _calcBestClass(peakSH, stageTime);
-                newBestColorSH = Colors.green;
-                _calcOverall();
-
-                break;
-              case 'OL':
-                diff = (double.parse(bestOL) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Outer Limits!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestOL = stageTime;
-                bestClassOL = _calcBestClass(peakOL, stageTime);
-                newBestColorOL = Colors.green;
-                _calcOverall();
-
-                break;
-
-              case 'Acc':
-                diff = (double.parse(bestAcc) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Accelerator!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestAcc = stageTime;
-                bestClassAcc = _calcBestClass(peakAcc, stageTime);
-                newBestColorAcc = Colors.green;
-                _calcOverall();
-
-                break;
-
-              case 'Pend':
-                diff = (double.parse(bestPend) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Pendulum!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestPend = stageTime;
-                bestClassPend = _calcBestClass(peakPend, stageTime);
-                newBestColorPend = Colors.green;
-                _calcOverall();
-
-                break;
-
-              case 'Speed':
-                diff = (double.parse(bestSpeed) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Speed Option!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestSpeed = stageTime;
-                bestClassSpeed = _calcBestClass(peakSpeed, stageTime);
-                newBestColorSpeed = Colors.green;
-                _calcOverall();
-
-                break;
-              case 'Round':
-                diff = (double.parse(bestRound) - double.parse(stageTime));
-                timeShaved += diff;
-                timeCuts = 'Time cut today : -${timeShaved.toStringAsFixed(2)}';
-                final snackBar = SnackBar(
-                  backgroundColor: Constants.mtGreen,
-                  content: Text(
-                    'You cut ${diff.toStringAsFixed(2)} seconds from your best'
-                    ' time on Roundabout!',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                bestRound = stageTime;
-                bestClassRound = _calcBestClass(peakRound, stageTime);
-                newBestColorRound = Colors.green;
-                _calcOverall();
-
-                break;
-            }
-            _saveStageTimes();
-            Navigator.pop(context);
-            //Remove focus without triggering the best time dialog again
-            WidgetsBinding.instance.focusManager.primaryFocus?.unfocus();
-          },
-          width: 120,
-          child: const Text(
-            "Yes",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
+    return showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Confirm...',
+              ),
             ),
-          ),
-        ),
-        DialogButton(
-          color: Constants.mtGreen,
-          onPressed: () {
-            dialogShowing = false;
-            Navigator.pop(context);
-            //Remove focus without triggering the best time dialog again
-            WidgetsBinding.instance.focusManager.primaryFocus?.unfocus();
-          },
-          width: 120,
-          child: const Text(
-            "No",
-            style: TextStyle(color: Colors.white, fontSize: 20),
-          ),
-        ),
-      ],
-    ).show();
+            contentPadding: EdgeInsets.only(
+              left: 10,
+              right: 10,
+            ),
+            children: [
+              SizedBox(
+                height: 10,
+              ),
+              Text(
+                'Enter a new best time of $stageTime for $stageName?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(
+                height: 20,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 25.0,
+                  right: 25.0,
+                  bottom: 20,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        dialogShowing = false;
+                        Navigator.pop(context);
+                        WidgetsBinding.instance.focusManager.primaryFocus
+                            ?.unfocus();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 10.0,
+                          right: 10.0,
+                        ),
+                        child: Text('No'),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () {
+                        dialogShowing = false;
+                        if (widget.appSounds == 'On') {
+                          player.setAsset('sounds/success.mp3');
+                          player.play();
+                        }
+                        switch (bestID) {
+                          case '5':
+                            diff =
+                                (double.parse(best5) - double.parse(stageTime));
+
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on 5 to Go!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            best5 = stageTime;
+                            bestClass5 = _calcBestClass(peak5, stageTime);
+                            newBestColor5 = Colors.green;
+                            _calcOverall();
+
+                            break;
+
+                          case 'Show':
+                            diff = (double.parse(bestShow) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Showdown!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestShow = stageTime;
+                            bestClassShow = _calcBestClass(peakShow, stageTime);
+                            newBestColorShow = Colors.green;
+                            _calcOverall();
+
+                            break;
+
+                          case 'SH':
+                            diff = (double.parse(bestSH) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Smoke & Hope!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestSH = stageTime;
+                            bestClassSH = _calcBestClass(peakSH, stageTime);
+                            newBestColorSH = Colors.green;
+                            _calcOverall();
+
+                            break;
+                          case 'OL':
+                            diff = (double.parse(bestOL) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Outer Limits!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestOL = stageTime;
+                            bestClassOL = _calcBestClass(peakOL, stageTime);
+                            newBestColorOL = Colors.green;
+                            _calcOverall();
+
+                            break;
+
+                          case 'Acc':
+                            diff = (double.parse(bestAcc) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Accelerator!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestAcc = stageTime;
+                            bestClassAcc = _calcBestClass(peakAcc, stageTime);
+                            newBestColorAcc = Colors.green;
+                            _calcOverall();
+
+                            break;
+
+                          case 'Pend':
+                            diff = (double.parse(bestPend) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Pendulum!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestPend = stageTime;
+                            bestClassPend = _calcBestClass(peakPend, stageTime);
+                            newBestColorPend = Colors.green;
+                            _calcOverall();
+
+                            break;
+
+                          case 'Speed':
+                            diff = (double.parse(bestSpeed) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Speed Option!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestSpeed = stageTime;
+                            bestClassSpeed =
+                                _calcBestClass(peakSpeed, stageTime);
+                            newBestColorSpeed = Colors.green;
+                            _calcOverall();
+
+                            break;
+                          case 'Round':
+                            diff = (double.parse(bestRound) -
+                                double.parse(stageTime));
+                            timeShaved += diff;
+                            timeCuts =
+                                'Time cut today : -${timeShaved.toStringAsFixed(2)}';
+                            final snackBar = SnackBar(
+                              content: Text(
+                                'You cut ${diff.toStringAsFixed(2)} seconds from your best'
+                                ' time on Roundabout!',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(snackBar);
+                            }
+                            bestRound = stageTime;
+                            bestClassRound =
+                                _calcBestClass(peakRound, stageTime);
+                            newBestColorRound = Colors.green;
+                            _calcOverall();
+
+                            break;
+                        }
+                        _saveStageTimes();
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                        }
+
+                        //Remove focus without triggering the best time dialog again
+                        WidgetsBinding.instance.focusManager.primaryFocus
+                            ?.unfocus();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 8.0,
+                          right: 8.0,
+                        ),
+                        child: Text('Yes'),
+                      ),
+                    )
+                  ],
+                ),
+              )
+            ],
+          );
+        });
   }
 
   FontWeight getFontWeight(Color currentColor) {
@@ -2302,74 +2322,81 @@ class MatchTrackerState extends State<MatchTracker> {
     }
   }
 
-  //////////////////////////////////////////////////////////////////////////////
+  //////////////////////////////////////////
 
-  void _confirmClearToday() {
-    Alert(
-      context: context,
-      type: AlertType.none,
-      title: "Confirm...",
-      desc: "This will clear all \"Today\" times and cannot be undone.",
-      buttons: [
-        DialogButton(
-          width: 20,
-          color: Constants.mtGreen,
-          child: const Text(
-            "Cancel",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        DialogButton(
-          color: Constants.mtGreen,
-          onPressed: () {
-            setState(() {
-              _controller5.text = '';
-              _controllerShow.text = '';
-              _controllerSH.text = '';
-              _controllerOL.text = '';
-              _controllerAcc.text = '';
-              _controllerPend.text = '';
-              _controllerSpeed.text = '';
-              _controllerRound.text = '';
+  Future<void> _confirmClearToday(context) {
+    return showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Clear Today times?',
+              ),
+            ),
+            contentPadding: EdgeInsets.only(
+              left: 10,
+              right: 10,
+            ),
+            children: [
+              SizedBox(
+                height: 10,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                child: Text(
+                  'This will clear all "Today" times for this division and cannot be undone.',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              SizedBox(
+                height: 20,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 25.0,
+                  right: 25.0,
+                  bottom: 20,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                        child: Text(
+                          'No',
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _clearTodayTimes();
+                          });
 
-              todayPct5 = '';
-              todayPctShow = '';
-              todayPctSH = '';
-              todayPctOL = '';
-              todayPctAcc = '';
-              todayPctPend = '';
-              todayPctSpeed = '';
-              todayPctRound = '';
-
-              todayTime = '';
-              todayPeak = '';
-              todayPct = '';
-              todayClass = '';
-
-              timeCuts = '';
-              timeShaved = 0.0;
-
-              newBestColor5 = Colors.black;
-              newBestColorShow = Colors.black;
-              newBestColorSH = Colors.black;
-              newBestColorOL = Colors.black;
-              newBestColorAcc = Colors.black;
-              newBestColorPend = Colors.black;
-              newBestColorSpeed = Colors.black;
-              newBestColorRound = Colors.black;
-            });
-            _saveStageTimes();
-            Navigator.pop(context);
-          },
-          width: 20,
-          child: const Text(
-            "Clear",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ),
-      ],
-    ).show();
+                          _saveStageTimes();
+                          Navigator.pop(context);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8.0, right: 8.0),
+                          child: Text(
+                            'Yes',
+                          ),
+                        ))
+                  ],
+                ),
+              )
+            ],
+          );
+        });
   }
 
 //Save user's choice to show or hide today times using SharedPreferences.
@@ -2403,7 +2430,7 @@ class MatchTrackerState extends State<MatchTracker> {
   void _matchMenuChoiceAction(String menuChoice) async {
     switch (menuChoice) {
       case 'Clear Division Data':
-        _clearDivisionData();
+        _clearDivisionData(context);
 
         break;
 
@@ -2432,6 +2459,12 @@ class MatchTrackerState extends State<MatchTracker> {
 
         break;
 
+      case 'Edit Best Time':
+        _chooseStageDialog(
+          context,
+          'EBT',
+        );
+
       case 'Track Best Strings':
         _addTodayTimes();
 
@@ -2442,20 +2475,38 @@ class MatchTrackerState extends State<MatchTracker> {
               return BestStrings(
                 currentDivision: widget.currentDivision,
                 currBest5: best5,
+                currClass5: bestClass5,
                 currBestShow: bestShow,
+                currClassShow: bestClassShow,
                 currBestSH: bestSH,
+                currClassSH: bestClassSH,
                 currBestOL: bestOL,
+                currClassOL: bestClassOL,
                 currBestAcc: bestAcc,
+                currClassAcc: bestClassAcc,
                 currBestPend: bestPend,
+                currClassPend: bestClassPend,
                 currBestSpeed: bestSpeed,
+                currClassSpeed: bestClassSpeed,
                 currBestRound: bestRound,
+                currClassRound: bestClassRound,
               );
             },
           ),
         );
         break;
 
+      case 'Show String Time Goals':
+        _chooseStageDialog(
+          context,
+          'SST',
+        );
+
       case 'Show/Hide Today Times':
+        if (widget.appSounds == 'On') {
+          await player.setAsset('sounds/ding.mp3');
+          player.play();
+        }
         if (showToday == 'On') {
           setState(() {
             todayTime = '';
@@ -2464,17 +2515,22 @@ class MatchTrackerState extends State<MatchTracker> {
             todayClass = '';
 
             var snackBar = SnackBar(
-              backgroundColor: Constants.mtGreen,
+              duration: Duration(seconds: 2),
               content: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: const [
-                  Text('Today times hidden', textAlign: TextAlign.center),
+                  Text(
+                    'Today times hidden',
+                  ),
                   Padding(
                     padding: EdgeInsets.only(left: 8.0),
                     child: SizedBox(
                       height: 20,
                       width: 50,
-                      child: FaIcon(Icons.visibility_off_sharp),
+                      child: FaIcon(
+                        Icons.visibility_off_sharp,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -2483,47 +2539,45 @@ class MatchTrackerState extends State<MatchTracker> {
             ScaffoldMessenger.of(context).showSnackBar(snackBar);
 
             _setShowHide('Off');
-            _getShowHide().then((value) async {
-              showToday = value;
-
-              if (widget.appSounds == 'On') {
-                await player.setAsset('sounds/ding.mp3');
-                player.play();
-              }
-            });
+            showToday = 'Off';
           });
-        } else if (showToday == 'Off') {
+        } else {
           _addTodayTimes();
           _addTodayPeak();
           _calcTodayPeak();
 
           var snackBar = SnackBar(
-            backgroundColor: Constants.mtGreen,
+            duration: Duration(seconds: 2),
             content: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
-                Text('Today times showing', textAlign: TextAlign.center),
+                Text(
+                  'Today times showing',
+                  style: TextStyle(
+                    color: Colors.white,
+                  ),
+                ),
                 Padding(
                   padding: EdgeInsets.only(left: 8.0),
                   child: SizedBox(
                     height: 20,
                     width: 50,
-                    child: FaIcon(Icons.visibility),
+                    child: FaIcon(
+                      Icons.visibility,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
             ),
           );
-          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(snackBar);
+          }
 
           _setShowHide('On');
-          _getShowHide().then((value) async {
+          _getShowHide().then((value) {
             showToday = value;
-
-            if (widget.appSounds == 'On') {
-              await player.setAsset('sounds/ding.mp3');
-              player.play();
-            }
           });
         }
 
@@ -2534,293 +2588,327 @@ class MatchTrackerState extends State<MatchTracker> {
 //If the current peak percent doesn't support a class previously attained,
 //allow user to override the calculated class and display the correct class.
 //Do not allow choice of a class lower than supported by the current percentage.
-  Future<String?> _overrideClass(BuildContext context) async {
-    return await showDialog<String>(
+ Future<void> _overrideClass(BuildContext context) {
+    return showDialog<String>(
         context: context,
         barrierDismissible: true,
-        builder: (BuildContext context) {
-          return SimpleDialog(
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(
-                Radius.circular(20.0),
-              ),
-            ),
-            title: Center(
-              child: Text(
-                'Tap current $divAbbrev class: ',
-                style: const TextStyle(color: Constants.mtGreen),
-              ),
-            ),
-            children: <Widget>[
-              SimpleDialogOption(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  _calcOverallPeak();
-                  _setClassOverride(widget.currentDivision, 'GM');
-
-                  overallClass = 'GM';
-
-                  final snackBar = SnackBar(
-                    backgroundColor: Constants.mtGreen,
-                    content: Text(
-                      'Your ${widget.currentDivision} class has been changed to GM.',
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
-
-                  if (widget.appSounds == 'On') {
-                    await player.setAsset('sounds/ding.mp3');
-                    player.play();
-                  }
-                },
-                child: const Center(
-                  child: Text(
-                    'GM',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Constants.mtGreen,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
+        builder: (BuildContext context) => SimpleDialog(
+              title: Center(
+                child: Text(
+                  'Tap current $divAbbrev class: ',
                 ),
               ),
-              SimpleDialogOption(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  _calcOverallPeak();
-                  if (double.parse(overallPct) < 95.0) {
-                    _setClassOverride(widget.currentDivision, 'M');
+              children: <Widget>[
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _calcOverallPeak();
+                    if (double.parse(overallPct) < 95.0) {
+                      _setClassOverride(widget.currentDivision, 'GM');
 
-                    overallClass = 'M';
+                      overallClass = 'GM';
 
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class has been changed to M.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/ding.mp3');
-                      player.play();
-                    }
-                  } else {
-                    _setClassOverride(widget.currentDivision, '');
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class is already M or higher.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/error.mp3');
-                      player.play();
-                    }
-                  }
-                },
-                child: const Center(
-                  child: Text(
-                    'M',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Constants.mtGreen,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-              SimpleDialogOption(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  _calcOverallPeak();
-                  if (double.parse(overallPct) < 75.0) {
-                    _setClassOverride(widget.currentDivision, 'A');
-
-                    overallClass = 'A';
-
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class has been changed to A.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/ding.mp3');
-                      player.play();
-                    }
-                  } else {
-                    _setClassOverride(widget.currentDivision, '');
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class is already A or higher.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/error.mp3');
-                      player.play();
-                    }
-                  }
-                },
-                child: const Center(
-                  child: Text(
-                    'A',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Constants.mtGreen,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-              SimpleDialogOption(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  _calcOverallPeak();
-                  if (double.parse(overallPct) < 60.0) {
-                    _setClassOverride(widget.currentDivision, 'B');
-
-                    overallClass = 'B';
-
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class has been changed to B.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/ding.mp3');
-                      player.play();
-                    }
-                  } else {
-                    _setClassOverride(widget.currentDivision, '');
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class is already B or higher.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/error.mp3');
-                      player.play();
-                    }
-                  }
-                },
-                child: const Center(
-                  child: Text(
-                    'B',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Constants.mtGreen,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-              SimpleDialogOption(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  _calcOverallPeak();
-                  if (double.parse(overallPct) < 40.0) {
-                    _setClassOverride(widget.currentDivision, 'C');
-
-                    overallClass = 'C';
-
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class has been changed to C.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/ding.mp3');
-                      player.play();
-                    }
-                  } else {
-                    _setClassOverride(widget.currentDivision, '');
-                    final snackBar = SnackBar(
-                      backgroundColor: Constants.mtGreen,
-                      content: Text(
-                        'Your ${widget.currentDivision} class is already C or higher.',
-                        textAlign: TextAlign.center,
-                      ),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                    if (widget.appSounds == 'On') {
-                      await player.setAsset('sounds/error.mp3');
-                      player.play();
-                    }
-                  }
-                },
-                child: const Center(
-                  child: Text(
-                    'C',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Constants.mtGreen,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-              SimpleDialogOption(
-                child: Center(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                        shape: const StadiumBorder(),
-                        side: const BorderSide(
-                            width: 1, color: Constants.mtGreen),
-                        backgroundColor: Constants.mtGreen),
-                    onPressed: () async {
-                      Navigator.pop(context);
-
-                      _setClassOverride(widget.currentDivision, '');
-
-                      overriddenClass = '';
-
-                      _calcOverallPeak();
                       final snackBar = SnackBar(
-                        backgroundColor: Constants.mtGreen,
+                        duration: Duration(seconds: 3),
                         content: Text(
-                          'Any ${widget.currentDivision} class override has been removed.',
+                          'Your ${widget.currentDivision} class has been changed to GM.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/ding.mp3');
+                        player.play();
+                      }
+                    } else {
+                      _setClassOverride(widget.currentDivision, '');
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class is already GM.',
                           textAlign: TextAlign.center,
                         ),
                       );
                       ScaffoldMessenger.of(context).showSnackBar(snackBar);
                       if (widget.appSounds == 'On') {
-                        await player.setAsset('sounds/ding.mp3');
+                        player.setAsset('sounds/error.mp3');
                         player.play();
                       }
-                    },
-                    child: const FittedBox(
-                      child: Text(
-                        'Remove class override',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.white,
-                        ),
+                    }
+                  },
+                  child: Center(
+                    child: Text(
+                      'GM',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        });
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _calcOverallPeak();
+                    if (double.parse(overallPct) < 85.0) {
+                      _setClassOverride(widget.currentDivision, 'M');
+
+                      overallClass = 'M';
+
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class has been changed to M.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/ding.mp3');
+                        player.play();
+                      }
+                    } else {
+                      _setClassOverride(widget.currentDivision, '');
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class is already M or higher.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/error.mp3');
+                        player.play();
+                      }
+                    }
+                  },
+                  child: Center(
+                    child: Text(
+                      'M',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _calcOverallPeak();
+                    if (double.parse(overallPct) < 75.0) {
+                      _setClassOverride(widget.currentDivision, 'A');
+
+                      overallClass = 'A';
+
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class has been changed to A.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/ding.mp3');
+                        player.play();
+                      }
+                    } else {
+                      _setClassOverride(widget.currentDivision, '');
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class is already A or higher.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/error.mp3');
+                        player.play();
+                      }
+                    }
+                  },
+                  child: Center(
+                    child: Text(
+                      'A',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _calcOverallPeak();
+                    if (double.parse(overallPct) < 60.0) {
+                      _setClassOverride(widget.currentDivision, 'B');
+
+                      overallClass = 'B';
+
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class has been changed to B.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/ding.mp3');
+                        player.play();
+                      }
+                    } else {
+                      _setClassOverride(widget.currentDivision, '');
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class is already B or higher.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/error.mp3');
+                        player.play();
+                      }
+                    }
+                  },
+                  child: Center(
+                    child: Text(
+                      'B',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _calcOverallPeak();
+                    if (double.parse(overallPct) < 40.0) {
+                      _setClassOverride(widget.currentDivision, 'C');
+
+                      overallClass = 'C';
+
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class has been changed to C.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/ding.mp3');
+                        player.play();
+                      }
+                    } else {
+                      _setClassOverride(widget.currentDivision, '');
+                      final snackBar = SnackBar(
+                        duration: Duration(seconds: 3),
+                        content: Text(
+                          'Your ${widget.currentDivision} class is already C or higher.',
+                          textAlign: TextAlign.center,
+                        ),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                      if (widget.appSounds == 'On') {
+                        player.setAsset('sounds/error.mp3');
+                        player.play();
+                      }
+                    }
+                  },
+                  child: Center(
+                    child: Text(
+                      'C',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+                SimpleDialogOption(
+                  child: Center(
+                    child: Column(
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+
+                            _setClassOverride(widget.currentDivision, '');
+
+                            overriddenClass = '';
+
+                            _calcOverallPeak();
+                            final snackBar = SnackBar(
+                              duration: Duration(seconds: 3),
+                              content: Text(
+                                'Any ${widget.currentDivision} class override has been removed.',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(snackBar);
+                            if (widget.appSounds == 'On') {
+                              player.setAsset('sounds/ding.mp3');
+                              player.play();
+                            }
+                          },
+                          child: FittedBox(
+                            child: Text(
+                              'Remove override',
+                              style: TextStyle(
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 25,
+                        ),
+                        ElevatedButton(
+                            child: FittedBox(
+                              child: Text(
+                                'Cancel',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(
+                                context,
+                              );
+                            })
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ));
   }
 
 //If user presses and holds a populated best time field, calculate average string
@@ -2849,10 +2937,10 @@ class MatchTrackerState extends State<MatchTracker> {
       },
       //A press and hold (instead of a tap) of a populated field will trigger a
       //snackbar to show average string time.
-      onLongPress: () async {
+      onLongPress: () {
         if (bestStage != '') {
           if (widget.appSounds == 'On') {
-            await player.setAsset('sounds/ding.mp3');
+            player.setAsset('sounds/ding.mp3');
             player.play();
             _calcBestAvg(stage, bestStage);
           }
@@ -2887,10 +2975,10 @@ class MatchTrackerState extends State<MatchTracker> {
           currentFocus.unfocus();
         }
       },
-      onLongPress: () async {
+      onLongPress: () {
         if (bestClass != '') {
           if (widget.appSounds == 'On') {
-            await player.setAsset('sounds/ding.mp3');
+            player.setAsset('sounds/ding.mp3');
             player.play();
             _calcBestAvg(stage, bestStage);
           }
@@ -2914,15 +3002,442 @@ class MatchTrackerState extends State<MatchTracker> {
     );
   }
 
+  Future<void> _chooseStageDialog(BuildContext context, String id) {
+    //id determines whether menu is for Edit Best Times (EBT) or Show String Times (SST)
+    return showDialog<String>(
+        context: context,
+        barrierDismissible: true,
+        builder: (BuildContext context) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Select stage:',
+               
+              ),
+            ),
+            children: <Widget>[
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    '5 to Go',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('5 to Go', best5)
+                        : _editBestTimeDialog(
+                            context, '5 to Go', divAbbrev, best5);
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    'Showdown',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('Showdown', bestShow)
+                        : _editBestTimeDialog(
+                            context,
+                            'Showdown',
+                            divAbbrev,
+                            bestShow,
+                          );
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    'Smoke & Hope',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('Smoke & Hope', bestSH)
+                        : _editBestTimeDialog(
+                            context,
+                            'Smoke & Hope',
+                            divAbbrev,
+                            bestSH,
+                          );
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    'Outer Limits',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('Outer Limits', bestOL)
+                        : _editBestTimeDialog(
+                            context,
+                            'Outer Limits',
+                            divAbbrev,
+                            bestOL,
+                          );
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    'Accelerator',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('Accelerator', bestAcc)
+                        : _editBestTimeDialog(
+                            context,
+                            'Accelerator',
+                            divAbbrev,
+                            bestAcc,
+                          );
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                  child: Text(
+                    'The Pendulum',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Constants.mtGreen,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    id == 'SST'
+                        ? _stageForStrings('Pendulum', bestPend)
+                        : _editBestTimeDialog(
+                            context,
+                            'Pendulum',
+                            divAbbrev,
+                            bestPend,
+                          );
+                  },
+                ),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                    child: Text(
+                      'Speed Option',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      id == 'SST'
+                          ? _stageForStrings('Speed Option', bestSpeed)
+                          : _editBestTimeDialog(
+                              context,
+                              'Speed Option',
+                              divAbbrev,
+                              bestSpeed,
+                            );
+                    }),
+              ),
+              Center(
+                child: SimpleDialogOption(
+                    child: Text(
+                      'Roundabout',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : Constants.mtGreen,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      id == 'SST'
+                          ? _stageForStrings('Roundabout', bestRound)
+                          : _editBestTimeDialog(
+                              context,
+                              'Roundabout',
+                              divAbbrev,
+                              bestRound,
+                            );
+                    }),
+              ),
+              Center(
+                child: SizedBox(
+                  height: 25,
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: ElevatedButton(
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontSize: 16,
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        }),
+                  ),
+                ],
+              )
+            ],
+          );
+        });
+  }
+
+  void _stageForStrings(String stage, String best) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return TimesNeeded(
+              division: widget.currentDivision,
+              stage: stage,
+              divAbb: divAbbrev,
+              bestStage: best == '' ? 0.0 : double.parse(best));
+        },
+      ),
+    );
+  }
+
+  Future<void> _editBestTimeDialog(
+      BuildContext context, String stage, String division, String best) {
+    //Account for user who selects a stage that has no best time already entered
+    best = best == '' ? '—None entered—' : best;
+
+    return showDialog(
+      context: context,
+      builder: (
+        context,
+      ) {
+        return SimpleDialog(
+          title: Center(
+            child: Text(
+              '$division - $stage',
+            ),
+          ),
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.fitHeight,
+                  child: Text(
+                    'Current Best Time:',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  best,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                SizedBox(
+                  height: 25,
+                ),
+                Text(
+                  'Updated Best Time:',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(
+                  height: 10,
+                ),
+                FittedBox(
+                  fit: BoxFit.contain,
+                  child: SizedBox(
+                    height: 40,
+                    width: 80,
+                    child: TodayTime(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Colors.black,
+                      _editFieldController,
+                      _focusEdit,
+                    ),
+                  ),
+                )
+              ],
+            ),
+            SizedBox(
+              height: 50,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton(
+                    child: Text(
+                      'Cancel',
+                    ),
+                    onPressed: () {
+                      _editFieldController.text = '';
+                      Navigator.pop(context);
+                    },
+                  ),
+                  ElevatedButton(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 8.0,
+                          right: 8.0,
+                        ),
+                        child: Text(
+                          'Save',
+                        ),
+                      ),
+                      onPressed: () {
+                        if (_editFieldController.text == '') {
+                          Navigator.pop(context);
+                        } else {
+                          switch (stage) {
+                            case '5 to Go':
+                              setState(() {
+                                best5 = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+
+                              break;
+
+                            case 'Showdown':
+                              setState(() {
+                                bestShow = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+
+                              break;
+
+                            case 'Smoke & Hope':
+                              setState(() {
+                                bestSH = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+
+                              break;
+
+                            case 'Outer Limits':
+                              setState(() {
+                                bestOL = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+                              break;
+
+                            case 'Accelerator':
+                              setState(() {
+                                bestAcc = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+                              break;
+
+                            case 'Pendulum':
+                              setState(() {
+                                bestPend = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+                              break;
+
+                            case 'Speed Option':
+                              setState(() {
+                                bestSpeed = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+                              break;
+
+                            case 'Roundabout':
+                              setState(() {
+                                bestRound = _editFieldController.text;
+                                _saveStageTimes();
+                                _getStageTimes();
+                              });
+                          }
+                          _editFieldController.text = '';
+                          Navigator.pop(context);
+                          _snackBarUpdateBest(stage);
+                        }
+                      })
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   //Snackbar called from _calcBestAvg above to display best average strings times
   // with an action to show best average times needed to advance in classification.
   void _snackBarBestAvg(String stage, double bestAvg) {
     final snackBar = SnackBar(
-      backgroundColor: Constants.mtGreen,
       content: Text(
         'Best average string $stage is ${bestAvg.toStringAsFixed(2)}',
         textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white),
       ),
       action: SnackBarAction(
         textColor: Colors.white,
@@ -2936,7 +3451,8 @@ class MatchTrackerState extends State<MatchTracker> {
                   division: widget.currentDivision,
                   stage: stage,
                   divAbb: divAbbrev,
-                  bestAvgStr: bestAvg,
+                  bestStage:
+                      stage == 'Outer Limits' ? bestAvg * 3 : bestAvg * 4,
                 );
               },
             ),
@@ -2945,6 +3461,24 @@ class MatchTrackerState extends State<MatchTracker> {
       ),
     );
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  void _snackBarUpdateBest(String stage) {
+    if (widget.appSounds == 'On') {
+      player.setAsset('sounds/ding.mp3');
+      player.play();
+    }
+
+    final snackBar = SnackBar(
+      duration: Duration(seconds: 3),
+      content: Text(
+        'Best time for $stage updated.',
+        textAlign: TextAlign.center,
+      ),
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    }
   }
 
 //Save all displayed times when a TextField loses focus or user taps back button.
@@ -3127,7 +3661,7 @@ class MatchTrackerState extends State<MatchTracker> {
     } else if (bestClass < 85) {
       return '/A';
     } else if (bestClass < 95) {
-      return ' /M';
+      return '/M';
     } else {
       return '/G';
     }
@@ -3154,125 +3688,173 @@ class MatchTrackerState extends State<MatchTracker> {
 
 //Confirm that user really wants to clear all division data. If so, clear
 // data by saving empty strings to database and clearing all current data.
-  void _clearDivisionData() {
-    Alert(
-      context: context,
-      type: AlertType.none,
-      title: "Confirm...",
-      desc:
-          "This will clear all $divAbbrev data, including best stage and string times, and cannot be undone.",
-      buttons: [
-        DialogButton(
-          width: 20,
-          color: Constants.mtGreen,
-          child: const Text(
-            "Cancel",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        DialogButton(
-          color: Constants.mtGreen,
-          onPressed: () async {
-            _controller5.text = '';
-            _controllerShow.text = '';
-            _controllerSH.text = '';
-            _controllerOL.text = '';
-            _controllerAcc.text = '';
-            _controllerPend.text = '';
-            _controllerSpeed.text = '';
-            _controllerRound.text = '';
-
-            todayPct5 = '';
-            todayPctShow = '';
-            todayPctSH = '';
-            todayPctOL = '';
-            todayPctAcc = '';
-            todayPctPend = '';
-            todayPctSpeed = '';
-            todayPctRound = '';
-
-            todayTime = '';
-            todayPeak = '';
-            todayPct = '';
-            todayClass = '';
-
-            overallTime = '';
-            overallPeak = '';
-            overallPct = '';
-            overallClass = '';
-
-            best5 = '';
-            bestClass5 = '';
-            bestShow = '';
-            bestClassShow = '';
-            bestSH = '';
-            bestClassSH = '';
-            bestOL = '';
-            bestClassOL = '';
-            bestAcc = '';
-            bestClassAcc = '';
-            bestPend = '';
-            bestClassPend = '';
-            bestSpeed = '';
-            bestClassSpeed = '';
-            bestRound = '';
-            bestClassRound = '';
-
-            timeCuts = '';
-            timeShaved = 0.0;
-
-            newBestColor5 = Colors.black;
-            newBestColorShow = Colors.black;
-            newBestColorSH = Colors.black;
-            newBestColorOL = Colors.black;
-            newBestColorAcc = Colors.black;
-            newBestColorPend = Colors.black;
-            newBestColorSpeed = Colors.black;
-            newBestColorRound = Colors.black;
-
-            _setClassOverride(widget.currentDivision, '');
-
-            overriddenClass = '';
-
-            _saveStageTimes();
-            _clearStringTimes();
-            Navigator.pop(context);
-            final snackBar = SnackBar(
-              backgroundColor: Constants.mtGreen,
-              content: Text(
-                '$divAbbrev data cleared.',
+  Future<void> _clearDivisionData(context) {
+    return showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'Clear division data?',
+              ),
+            ),
+            contentPadding: EdgeInsets.only(
+              left: 10,
+              right: 10,
+            ),
+            children: [
+              SizedBox(
+                height: 10,
+              ),
+              Text(
+                'This will clear all $divAbbrev data, including best stage and string times, and cannot be undone.',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
                 textAlign: TextAlign.center,
               ),
-            );
-            ScaffoldMessenger.of(context).showSnackBar(snackBar);
-            if (widget.appSounds == 'On') {
-              await player.setAsset('sounds/ding.mp3');
-              player.play();
-            }
-          },
-          width: 20,
-          child: const Text(
-            "Clear",
-            style: TextStyle(color: Colors.white, fontSize: 14),
-          ),
-        ),
-      ],
-    ).show();
+              SizedBox(
+                height: 20,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: 25.0,
+                  right: 25.0,
+                  bottom: 20.0,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 10.0,
+                          right: 10.0,
+                        ),
+                        child: Text(
+                          'No',
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                        onPressed: () {
+                          if (widget.appSounds == 'On') {
+                            player.setAsset('sounds/ding.mp3');
+                            player.play();
+                          }
+                          setState(() {
+                            _clearTodayTimes();
+                          });
+
+                          overallTime = '';
+                          overallPeak = '';
+                          overallPct = '';
+                          overallClass = '';
+
+                          best5 = '';
+                          bestClass5 = '';
+                          bestShow = '';
+                          bestClassShow = '';
+                          bestSH = '';
+                          bestClassSH = '';
+                          bestOL = '';
+                          bestClassOL = '';
+                          bestAcc = '';
+                          bestClassAcc = '';
+                          bestPend = '';
+                          bestClassPend = '';
+                          bestSpeed = '';
+                          bestClassSpeed = '';
+                          bestRound = '';
+                          bestClassRound = '';
+
+                          _saveStageTimes();
+                          _clearStringTimes();
+                          Navigator.pop(context);
+
+                          final snackBar = SnackBar(
+                            duration: Duration(seconds: 2),
+                            content: Center(
+                              child: Text(
+                                '$divAbbrev data cleared.',
+                              ),
+                            ),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                          // if (widget.appSounds == 'On') {
+                          //   player.setAsset('sounds/ding.mp3');
+                          //   player.play();
+                          // }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: 8.0,
+                            right: 8.0,
+                          ),
+                          child: Text(
+                            'Yes',
+                          ),
+                        ))
+                  ],
+                ),
+              )
+            ],
+          );
+        });
+  }
+
+  void _clearTodayTimes() {
+    _controller5.text = '';
+    _controllerShow.text = '';
+    _controllerSH.text = '';
+    _controllerOL.text = '';
+    _controllerAcc.text = '';
+    _controllerPend.text = '';
+    _controllerSpeed.text = '';
+    _controllerRound.text = '';
+
+    todayPct5 = '';
+    todayPctShow = '';
+    todayPctSH = '';
+    todayPctOL = '';
+    todayPctAcc = '';
+    todayPctPend = '';
+    todayPctSpeed = '';
+    todayPctRound = '';
+
+    todayTime = '';
+    todayPeak = '';
+    todayPct = '';
+    todayClass = '';
+
+    timeCuts = '';
+    timeShaved = 0.0;
+
+    newBestColor5 = Colors.black;
+    newBestColorShow = Colors.black;
+    newBestColorSH = Colors.black;
+    newBestColorOL = Colors.black;
+    newBestColorAcc = Colors.black;
+    newBestColorPend = Colors.black;
+    newBestColorSpeed = Colors.black;
+    newBestColorRound = Colors.black;
   }
 
   void _clearStringTimes() async {
     StringTimes stringTimes = StringTimes();
-    setState(() {
-      stringTimes.fiveToGo = '';
-      stringTimes.showdown = '';
-      stringTimes.smokeAndHope = '';
-      stringTimes.outerLimits = '';
-      stringTimes.accelerator = '';
-      stringTimes.pendulum = '';
-      stringTimes.speedOption = '';
-      stringTimes.roundabout = '';
-    });
+
+    stringTimes.fiveToGo = '';
+    stringTimes.showdown = '';
+    stringTimes.smokeAndHope = '';
+    stringTimes.outerLimits = '';
+    stringTimes.accelerator = '';
+    stringTimes.pendulum = '';
+    stringTimes.speedOption = '';
+    stringTimes.roundabout = '';
 
     await helper.insertStrings('${divAbbrev}STR', stringTimes);
   }
@@ -3309,40 +3891,55 @@ class MatchTrackerState extends State<MatchTracker> {
     return count;
   }
 
-  void _noClassification(context) async {
-    await player.setAsset('sounds/error.mp3');
+  Future<void> _noClassification(context) {
+    player.setAsset('sounds/error.mp3');
     player.play();
-    Alert(
-      context: context,
-      desc:
-          'You have not entered a minimum of four classifier stage scores for this division.',
-      buttons: [
-        DialogButton(
-          color: Constants.mtGreen,
-          onPressed: () => Navigator.pop(context),
-          width: 120,
-          child: const Text(
-            "OK",
-            style: TextStyle(color: Colors.white, fontSize: 20),
-          ),
-        )
-      ],
-    ).show();
+
+    return showDialog(
+        context: context,
+        builder: (
+          context,
+        ) {
+          return SimpleDialog(
+            title: Center(
+              child: Text(
+                'You have not entered a minimum of four classifier stages for this division.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            children: [
+              SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                      child: Text('OK'),
+                    ),
+                  )
+                ],
+              )
+            ],
+          );
+        });
   }
 
 //Method to handle PopScope action when a back button is tapped
   void _onBackPressed(didpop) {
-    // debugPrint('_onBackPressed called.');
     if (didpop) {
       return;
     }
-    //Unfocus all text fields and hide keyboard
+    //Before leaving the scoring screen, unfocus all text fields and hide keyboard
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod('TextInput.hide');
 
     //Delay back action to allow time for the _confirmNewBestTime dialog
     //to show if necessary (which will cancel the back action)
-    Future.delayed(Duration(milliseconds: 200), () {
+    Future.delayed(Duration(milliseconds: 300), () {
       //If the new best time dialog is not showing, leave the scoring screen
       if (!dialogShowing) {
         if (!mounted) return;
