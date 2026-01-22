@@ -200,6 +200,7 @@ class MatchTrackerState extends State<MatchTracker> {
         title: const Text(
           'Match Tracker',
         ),
+        toolbarHeight: 35,
         //Add menu icon to AppBar
         actions: <Widget>[
           PopupMenuButton<String>(
@@ -237,59 +238,53 @@ class MatchTrackerState extends State<MatchTracker> {
             _onBackPressed(didpop);
           },
           child: Padding(
-            padding: const EdgeInsets.only(left: 8.0, right: 8.0),
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(
-                  top: 8.0,
-                  left: 8.0,
-                  right: 8.0,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    FittedBox(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Padding(
-                            padding: const EdgeInsets.all(
-                              2.0,
-                            ),
-                            child: FittedBox(
-                              child: Card(
-                                color: Theme.of(context).brightness ==
-                                        Brightness.dark
-                                    ? Constants.mtGreen
-                                    : Colors.white,
-                                elevation: 8,
-                                // borderOnForeground: true,
-                                shadowColor: Constants.mtGreen,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: 4, bottom: 4, left: 8, right: 8),
-                                  child: Text(
-                                    widget.currentDivision,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? Colors.white
-                                          : Constants.mtGreen,
-                                    ),
+            padding: const EdgeInsets.only(left: 8.0, right: 8.0,),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: 4.0,
+                left: 8.0,
+                right: 8.0,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: <Widget>[
+                  FittedBox(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.all(
+                            2.0,
+                          ),
+                          child: FittedBox(
+                            child: Card(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                    top: 4, bottom: 4, left: 8, right: 8),
+                                child: Text(
+                                  widget.currentDivision,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : Constants.mtGreen,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    Container(
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4.0),
+                    child: Container(
                       height: 20,
                       color: Constants.mtGreen,
                       child: Row(
@@ -331,1186 +326,1445 @@ class MatchTrackerState extends State<MatchTracker> {
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 8.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                //Briefly show color when user taps a stage name
-                                //to display the stage diagram (and play a sound
-                                //of shooting the stage if app sounds is turned on).
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Five to Go',
-                                            'images/five_to_go.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-
-                                    if (widget.appSounds == 'On') {
-                                      player
-                                          .setAsset('sounds/five_to_go_2.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        '5 to Go',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '101 ($peak5)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
                           Padding(
                             padding: const EdgeInsets.only(
-                              right: 16.0,
+                              top: 8.0,
                             ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('5 to Go', best5),
-                                  bestClass('5 to Go', best5, bestClass5),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColor5,
-                              _controller5,
-                              _focus5,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPct5,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Showdown',
-                                            'images/showdown.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player.setAsset('sounds/showdown.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Showdown',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '102 ($peakShow)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Showdown', bestShow),
-                                  bestClass(
-                                      'Showdown', bestShow, bestClassShow),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorShow,
-                              _controllerShow,
-                              _focusShow,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctShow,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Smoke & Hope',
-                                            'images/smoke_n_hope.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player
-                                          .setAsset('sounds/smoke_n_hope.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 8.0),
-                                        child: Text(
-                                          'Smoke&Hope',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '103 ($peakSH)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Smoke & Hope', bestSH),
-                                  bestClass(
-                                      'Smoke & Hope', bestSH, bestClassSH),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorSH,
-                              _controllerSH,
-                              _focusSH,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctSH,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Outer Limits',
-                                            'images/outer_limits.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player
-                                          .setAsset('sounds/outer_limits.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Outer Limits',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '104 ($peakOL)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Outer Limits', bestOL),
-                                  bestClass(
-                                      'Outer Limits', bestOL, bestClassOL),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorOL,
-                              _controllerOL,
-                              _focusOL,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctOL,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Accelerator',
-                                            'images/accelerator.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player.setAsset('sounds/accelerator.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Accelerator',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '105 ($peakAcc)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Accelerator', bestAcc),
-                                  bestClass(
-                                      'Accelerator', bestAcc, bestClassAcc),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorAcc,
-                              _controllerAcc,
-                              _focusAcc,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctAcc,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'The Pendulum',
-                                            'images/pendulum.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player.setAsset('sounds/pendulum.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Pendulum',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '106 ($peakPend)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Pendulum', bestPend),
-                                  bestClass(
-                                      'Pendulum', bestPend, bestClassPend),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorPend,
-                              _controllerPend,
-                              _focusPend,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctPend,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Speed Option',
-                                            'images/speed_option.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player
-                                          .setAsset('sounds/speed_option.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(left: 8.0),
-                                        child: Text(
-                                          'Speed Option',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '107 ($peakSpeed)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Speed Option', bestSpeed),
-                                  bestClass('Speed Option', bestSpeed,
-                                      bestClassSpeed),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorSpeed,
-                              _controllerSpeed,
-                              _focusSpeed,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctSpeed,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        top: 4.0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          SizedBox(
-                            width: 80,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                InkWell(
-                                  highlightColor: Constants.mtGreen,
-                                  borderRadius: BorderRadius.circular(20),
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return StageDiagram(
-                                            'Roundabout',
-                                            'images/roundabout.jpg',
-                                          );
-                                        },
-                                      ),
-                                    );
-                                    if (widget.appSounds == 'On') {
-                                      player.setAsset('sounds/roundabout.mp3');
-                                      player.play();
-                                    }
-                                  },
-                                  child: const SizedBox(
-                                    height: 20,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Roundabout',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  height: 15,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '108 ($peakRound)',
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 16.0,
-                            ),
-                            child: SizedBox(
-                              width: 75,
-                              child: (Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: <Widget>[
-                                  bestStage('Roundabout', bestRound),
-                                  bestClass(
-                                      'Roundabout', bestRound, bestClassRound),
-                                ],
-                              )),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 8.0,
-                            ),
-                            child: TodayTime(
-                              newBestColorRound,
-                              _controllerRound,
-                              _focusRound,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              right: 4.0,
-                            ),
-                            child: SizedBox(
-                              height: 20,
-                              width: 65,
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  todayPctRound,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 8.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Container(
-                                width: 60,
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.only(
-                                  right: 18.0,
-                                ),
-                                child: SizedBox(
-                                  height: 18,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(left: 12.0),
-                                      child: Text(
-                                        'Time',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(
-                                width: 40,
-                                child: SizedBox(
-                                  height: 18,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      'Peak',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(
-                                width: 70,
-                                child: SizedBox(
-                                  height: 18,
-                                  child: FittedBox(
-                                    fit: BoxFit.fitHeight,
-                                    child: Text(
-                                      '%Peak',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(
-                                width: 65,
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    right: 8.0,
-                                  ),
-                                  child: SizedBox(
-                                    height: 18,
-                                    child: FittedBox(
-                                      fit: BoxFit.fitHeight,
-                                      child: Text(
-                                        'Class',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 4.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                width: 60,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    'Today',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.left,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    todayTime,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    todayPeak,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    todayPct,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 70,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    todayClass,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.left,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 4.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              const SizedBox(
-                                height: 20,
-                                width: 60,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    'Overall',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.left,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    overallTime,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    overallPeak,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 58,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    overallPct,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                                width: 70,
-                                child: FittedBox(
-                                  fit: BoxFit.fitHeight,
-                                  child: Text(
-                                    overallClass,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: 48,
-                          ),
-                          child: FittedBox(
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              mainAxisSize: MainAxisSize.max,
                               children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      //Briefly show color when user taps a stage name
+                                      //to display the stage diagram (and play a sound
+                                      //of shooting the stage if app sounds is turned on).
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Five to Go',
+                                                  'images/five_to_go.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/five_to_go_2.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              '5 to Go',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '101 ($peak5)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
                                 Padding(
                                   padding: const EdgeInsets.only(
-                                    left: 4.0,
+                                    right: 16.0,
                                   ),
-                                  child: ElevatedButton(
-                                    child: Text(
-                                      'Change Gun',
-                                    ),
-                                    onPressed: () {
-                                      //Hide keypad when leaving the page.
-                                      //Navigator.pop(context)] automatically
-                                      //saves the data.
-
-                                      //If the user has not tapped outside the active field before
-                                      //attempting to change guns, remove focus programmatically to
-                                      //activate the _saveStageTimes method.
-
-                                      FocusManager.instance.primaryFocus
-                                          ?.unfocus();
-                                      SystemChannels.textInput
-                                          .invokeMethod('TextInput.hide');
-
-                                      //If the user has not tapped outside the acvtive field after entering a time
-                                      //that would be a new best time for that stage, delay the excution of
-                                      //the code that follows to allow time for the _confirmNewBestTime method to
-                                      //display the new best time alert (and set the dialogShowing flag to true).
-                                      //Otherwise, the screen will pop to the home page before the alert can display
-                                      //and the app will freeze.
-                                      Timer(const Duration(milliseconds: 300),
-                                          () {
-                                        //Only leave the page if the new best time alert dialog is not showing
-                                        if (!dialogShowing) {
-                                          Navigator.pop(context);
-                                        }
-                                      });
-                                    },
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('5 to Go', best5),
+                                        bestClass('5 to Go', best5, bestClass5),
+                                      ],
+                                    )),
                                   ),
                                 ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColor5,
+                                    _controller5,
+                                    _focus5,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPct5,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
                                 SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Showdown',
+                                                  'images/showdown.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/showdown.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              'Showdown',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '102 ($peakShow)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Showdown', bestShow),
+                                        bestClass('Showdown', bestShow,
+                                            bestClassShow),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorShow,
+                                    _controllerShow,
+                                    _focusShow,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctShow,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Smoke & Hope',
+                                                  'images/smoke_n_hope.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/smoke_n_hope.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Padding(
+                                              padding:
+                                                  EdgeInsets.only(left: 8.0),
+                                              child: Text(
+                                                'Smoke&Hope',
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '103 ($peakSH)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Smoke & Hope', bestSH),
+                                        bestClass('Smoke & Hope', bestSH,
+                                            bestClassSH),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorSH,
+                                    _controllerSH,
+                                    _focusSH,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctSH,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Outer Limits',
+                                                  'images/outer_limits.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/outer_limits.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              'Outer Limits',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '104 ($peakOL)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Outer Limits', bestOL),
+                                        bestClass('Outer Limits', bestOL,
+                                            bestClassOL),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorOL,
+                                    _controllerOL,
+                                    _focusOL,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctOL,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Accelerator',
+                                                  'images/accelerator.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/accelerator.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              'Accelerator',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '105 ($peakAcc)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Accelerator', bestAcc),
+                                        bestClass('Accelerator', bestAcc,
+                                            bestClassAcc),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorAcc,
+                                    _controllerAcc,
+                                    _focusAcc,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctAcc,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'The Pendulum',
+                                                  'images/pendulum.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/pendulum.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              'Pendulum',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '106 ($peakPend)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Pendulum', bestPend),
+                                        bestClass('Pendulum', bestPend,
+                                            bestClassPend),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorPend,
+                                    _controllerPend,
+                                    _focusPend,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctPend,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Speed Option',
+                                                  'images/speed_option.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/speed_option.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Padding(
+                                              padding:
+                                                  EdgeInsets.only(left: 8.0),
+                                              child: Text(
+                                                'Speed Option',
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '107 ($peakSpeed)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Speed Option', bestSpeed),
+                                        bestClass('Speed Option', bestSpeed,
+                                            bestClassSpeed),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorSpeed,
+                                    _controllerSpeed,
+                                    _focusSpeed,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctSpeed,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 4.0,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                SizedBox(
+                                  width: 80,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      InkWell(
+                                        highlightColor: Constants.mtGreen,
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return StageDiagram(
+                                                  'Roundabout',
+                                                  'images/roundabout.jpg',
+                                                );
+                                              },
+                                            ),
+                                          );
+                                          if (widget.appSounds == 'On') {
+                                            player.setAsset(
+                                                'sounds/roundabout.mp3');
+                                            player.play();
+                                          }
+                                        },
+                                        child: const SizedBox(
+                                          height: 20,
+                                          child: FittedBox(
+                                            fit: BoxFit.fitHeight,
+                                            child: Text(
+                                              'Roundabout',
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: 15,
+                                        child: FittedBox(
+                                          fit: BoxFit.fitHeight,
+                                          child: Text(
+                                            '108 ($peakRound)',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 16.0,
+                                  ),
+                                  child: SizedBox(
+                                    width: 75,
+                                    child: (Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: <Widget>[
+                                        bestStage('Roundabout', bestRound),
+                                        bestClass('Roundabout', bestRound,
+                                            bestClassRound),
+                                      ],
+                                    )),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 8.0,
+                                  ),
+                                  child: TodayTime(
+                                    newBestColorRound,
+                                    _controllerRound,
+                                    _focusRound,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(
+                                    right: 4.0,
+                                  ),
+                                  child: SizedBox(
+                                    height: 20,
+                                    width: 65,
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        todayPctRound,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          //Replace commented out section below with new stages once approved
+
+                          // Padding(
+                          //   padding: const EdgeInsets.only(
+                          //     top: 4.0,
+                          //   ),
+                          //   child: Row(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //     children: <Widget>[
+                          //       SizedBox(
+                          //         width: 80,
+                          //         child: Column(
+                          //           crossAxisAlignment:
+                          //               CrossAxisAlignment.start,
+                          //           children: <Widget>[
+                          //             InkWell(
+                          //               highlightColor: Constants.mtGreen,
+                          //               borderRadius: BorderRadius.circular(20),
+                          //               onTap: () {
+                          //                 Navigator.push(
+                          //                   context,
+                          //                   MaterialPageRoute(
+                          //                     builder: (context) {
+                          //                       return StageDiagram(
+                          //                         'Showdown',
+                          //                         'images/showdown.jpg',
+                          //                       );
+                          //                     },
+                          //                   ),
+                          //                 );
+                          //                 if (widget.appSounds == 'On') {
+                          //                   player.setAsset(
+                          //                       'sounds/showdown.mp3');
+                          //                   player.play();
+                          //                 }
+                          //               },
+                          //               child: const SizedBox(
+                          //                 height: 20,
+                          //                 child: FittedBox(
+                          //                   fit: BoxFit.fitHeight,
+                          //                   child: Text(
+                          //                     'Provisional 1',
+                          //                     style: TextStyle(
+                          //                       fontSize: 16,
+                          //                       fontWeight: FontWeight.bold,
+                          //                     ),
+                          //                   ),
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //             SizedBox(
+                          //               height: 15,
+                          //               child: FittedBox(
+                          //                 fit: BoxFit.fitHeight,
+                          //                 child: Text(
+                          //                   'xxx (0.00)',
+                          //                   style: const TextStyle(
+                          //                     fontSize: 12,
+                          //                   ),
+                          //                 ),
+                          //               ),
+                          //             )
+                          //           ],
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 16.0,
+                          //         ),
+                          //         child: SizedBox(
+                          //           width: 75,
+                          //           child: (Row(
+                          //             mainAxisAlignment: MainAxisAlignment.end,
+                          //             children: <Widget>[
+                          //               bestStage('Showdown', bestShow),
+                          //               bestClass('Showdown', bestShow,
+                          //                   bestClassShow),
+                          //             ],
+                          //           )),
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 8.0,
+                          //         ),
+                          //         child: TodayTime(
+                          //           newBestColorShow,
+                          //           _controllerShow,
+                          //           _focusShow,
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 4.0,
+                          //         ),
+                          //         child: SizedBox(
+                          //           height: 20,
+                          //           width: 65,
+                          //           child: FittedBox(
+                          //             fit: BoxFit.fitHeight,
+                          //             child: Text(
+                          //               todayPctShow,
+                          //               style: const TextStyle(
+                          //                 fontSize: 14,
+                          //               ),
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+
+
+                          // Padding(
+                          //   padding: const EdgeInsets.only(
+                          //     top: 4.0,
+                          //   ),
+                          //   child: Row(
+                          //     crossAxisAlignment: CrossAxisAlignment.start,
+                          //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //     children: <Widget>[
+                          //       SizedBox(
+                          //         width: 80,
+                          //         child: Column(
+                          //           crossAxisAlignment:
+                          //               CrossAxisAlignment.start,
+                          //           children: <Widget>[
+                          //             InkWell(
+                          //               highlightColor: Constants.mtGreen,
+                          //               borderRadius: BorderRadius.circular(20),
+                          //               onTap: () {
+                          //                 Navigator.push(
+                          //                   context,
+                          //                   MaterialPageRoute(
+                          //                     builder: (context) {
+                          //                       return StageDiagram(
+                          //                         'Showdown',
+                          //                         'images/showdown.jpg',
+                          //                       );
+                          //                     },
+                          //                   ),
+                          //                 );
+                          //                 if (widget.appSounds == 'On') {
+                          //                   player.setAsset(
+                          //                       'sounds/showdown.mp3');
+                          //                   player.play();
+                          //                 }
+                          //               },
+                          //               child: const SizedBox(
+                          //                 height: 20,
+                          //                 child: FittedBox(
+                          //                   fit: BoxFit.fitHeight,
+                          //                   child: Text(
+                          //                     'Provisional 2',
+                          //                     style: TextStyle(
+                          //                       fontSize: 16,
+                          //                       fontWeight: FontWeight.bold,
+                          //                     ),
+                          //                   ),
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //             SizedBox(
+                          //               height: 15,
+                          //               child: FittedBox(
+                          //                 fit: BoxFit.fitHeight,
+                          //                 child: Text(
+                          //                   'xxx (0.00)',
+                          //                   style: const TextStyle(
+                          //                     fontSize: 12,
+                          //                   ),
+                          //                 ),
+                          //               ),
+                          //             )
+                          //           ],
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 16.0,
+                          //         ),
+                          //         child: SizedBox(
+                          //           width: 75,
+                          //           child: (Row(
+                          //             mainAxisAlignment: MainAxisAlignment.end,
+                          //             children: <Widget>[
+                          //               bestStage('Showdown', bestShow),
+                          //               bestClass('Showdown', bestShow,
+                          //                   bestClassShow),
+                          //             ],
+                          //           )),
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 8.0,
+                          //         ),
+                          //         child: TodayTime(
+                          //           newBestColorShow,
+                          //           _controllerShow,
+                          //           _focusShow,
+                          //         ),
+                          //       ),
+                          //       Padding(
+                          //         padding: const EdgeInsets.only(
+                          //           right: 4.0,
+                          //         ),
+                          //         child: SizedBox(
+                          //           height: 20,
+                          //           width: 65,
+                          //           child: FittedBox(
+                          //             fit: BoxFit.fitHeight,
+                          //             child: Text(
+                          //               todayPctShow,
+                          //               style: const TextStyle(
+                          //                 fontSize: 14,
+                          //               ),
+                          //             ),
+                          //           ),
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    // mainAxisAlignment: MainAxisAlignment.start,
+                    children: <Widget>[
+                      Divider(
+                        color: Colors.grey, // Color of the line
+                        height: 4, // The height of the divider, including padding above and below
+                        thickness: 1, // The actual thickness of the line
+                        indent: 20, // Left padding (indent)
+                        endIndent: 20, // Right padding (endIndent)
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Container(
+                              width: 60,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.only(
+                                right: 18.0,
+                              ),
+                              child: SizedBox(
+                                height: 18,
+                                child: FittedBox(
+                                  fit: BoxFit.fitHeight,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(left: 12.0),
+                                    child: Text(
+                                      'Time',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 40,
+                              child: SizedBox(
+                                height: 18,
+                                child: FittedBox(
+                                  fit: BoxFit.fitHeight,
+                                  child: Text(
+                                    'Peak',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 70,
+                              child: SizedBox(
+                                height: 18,
+                                child: FittedBox(
+                                  fit: BoxFit.fitHeight,
+                                  child: Text(
+                                    '%Peak',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 65,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: 8.0,
+                                ),
+                                child: SizedBox(
+                                  height: 18,
+                                  child: FittedBox(
+                                    fit: BoxFit.fitHeight,
+                                    child: Text(
+                                      'Class',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 4.0,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            const SizedBox(
+                              height: 20,
+                              width: 60,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  'Today',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  textAlign: TextAlign.left,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  todayTime,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  todayPeak,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  todayPct,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 70,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  todayClass,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  textAlign: TextAlign.left,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 4.0, bottom: 24.0,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            const SizedBox(
+                              height: 20,
+                              width: 60,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  'Overall',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  textAlign: TextAlign.left,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  overallTime,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  overallPeak,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 58,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  overallPct,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                              width: 70,
+                              child: FittedBox(
+                                fit: BoxFit.fitHeight,
+                                child: Text(
+                                  overallClass,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 8, bottom: 24
+                        ),
+                        child: FittedBox(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisSize: MainAxisSize.max,
+                            children: <Widget>[
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 4.0, bottom: 48.0,
+                                ),
+                                child: ElevatedButton(
+                                  child: Text(
+                                    'Change Gun',
+                                  ),
+                                  onPressed: () {
+                                    //Hide keypad when leaving the page.
+                                    //Navigator.pop(context)] automatically
+                                    //saves the data.
+
+                                    //If the user has not tapped outside the active field before
+                                    //attempting to change guns, remove focus programmatically to
+                                    //activate the _saveStageTimes method.
+
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                    SystemChannels.textInput
+                                        .invokeMethod('TextInput.hide');
+
+                                    //If the user has not tapped outside the acvtive field after entering a time
+                                    //that would be a new best time for that stage, delay the excution of
+                                    //the code that follows to allow time for the _confirmNewBestTime method to
+                                    //display the new best time alert (and set the dialogShowing flag to true).
+                                    //Otherwise, the screen will pop to the home page before the alert can display
+                                    //and the app will freeze.
+                                    Timer(const Duration(milliseconds: 300),
+                                        () {
+                                      //Only leave the page if the new best time alert dialog is not showing
+                                      if (!dialogShowing) {
+                                        Navigator.pop(context);
+                                      }
+                                    });
+                                  },
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 48.0,),
+                                child: SizedBox(
                                   width: 120,
                                   child: Text(
                                     timeCuts,
@@ -1521,27 +1775,27 @@ class MatchTrackerState extends State<MatchTracker> {
                                     ),
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    right: 4.0,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 4.0, bottom: 48,
+                                ),
+                                child: ElevatedButton(
+                                  child: Text(
+                                    'Clear Today',
                                   ),
-                                  child: ElevatedButton(
-                                    child: Text(
-                                      'Clear Today',
-                                    ),
-                                    onPressed: () {
-                                      _confirmClearToday(context);
-                                    },
-                                  ),
-                                )
-                              ],
-                            ),
+                                  onPressed: () {
+                                    _confirmClearToday(context);
+                                  },
+                                ),
+                              )
+                            ],
                           ),
-                        )
-                      ],
-                    ),
-                  ],
-                ),
+                        ),
+                      )
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -2429,6 +2683,33 @@ class MatchTrackerState extends State<MatchTracker> {
 //Respond to user selection from overflow popup menu.
   void _matchMenuChoiceAction(String menuChoice) async {
     switch (menuChoice) {
+      // case 'Change Gun':
+      //   FocusManager.instance.primaryFocus
+      //       ?.unfocus();
+      //   SystemChannels.textInput
+      //       .invokeMethod('TextInput.hide');
+
+        //If the user has not tapped outside the acvtive field after entering a time
+        //that would be a new best time for that stage, delay the excution of
+        //the code that follows to allow time for the _confirmNewBestTime method to
+        //display the new best time alert (and set the dialogShowing flag to true).
+        //Otherwise, the screen will pop to the home page before the alert can display
+        //and the app will freeze.
+        // Timer(const Duration(milliseconds: 300),
+        //         () {
+        //       //Only leave the page if the new best time alert dialog is not showing
+        //       if (!dialogShowing) {
+        //         Navigator.pop(context);
+        //       }
+        //     });
+        //
+        // break;
+
+      // case 'Clear Today Times':
+      //   _confirmClearToday(context);
+
+
+
       case 'Clear Division Data':
         _clearDivisionData(context);
 
@@ -2588,7 +2869,7 @@ class MatchTrackerState extends State<MatchTracker> {
 //If the current peak percent doesn't support a class previously attained,
 //allow user to override the calculated class and display the correct class.
 //Do not allow choice of a class lower than supported by the current percentage.
- Future<void> _overrideClass(BuildContext context) {
+  Future<void> _overrideClass(BuildContext context) {
     return showDialog<String>(
         context: context,
         barrierDismissible: true,
@@ -3012,7 +3293,6 @@ class MatchTrackerState extends State<MatchTracker> {
             title: Center(
               child: Text(
                 'Select stage:',
-               
               ),
             ),
             children: <Widget>[
@@ -3439,6 +3719,7 @@ class MatchTrackerState extends State<MatchTracker> {
         'Best average string $stage is ${bestAvg.toStringAsFixed(2)}',
         textAlign: TextAlign.center,
       ),
+      persist: false,
       action: SnackBarAction(
         textColor: Colors.white,
         label: 'More...',

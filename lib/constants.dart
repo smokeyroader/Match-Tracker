@@ -10,6 +10,7 @@ class Constants {
     'Clear Recent/Saved Guns',
     'Classification Summary',
     'App Sounds On/Off',
+    'App Dark Mode On/Off',
     'Resources',
     'Help',
     'About',
@@ -29,6 +30,8 @@ class Constants {
     'Production (PROD)',
     'Rimfire Pistol Irons (RFPI)',
     'Rimfire Pistol Optics (RFPO)',
+    'Rimfire Revolver Irons (RRI)',
+    'Rimfire Revolver Optics (RRO)',
     'Rimfire Rifle Irons (RFRI)',
     'Rimfire Rifle Optics (RFRO)',
     'Single Stack (SS)',
@@ -36,6 +39,8 @@ class Constants {
 
 //match_tracker.dart menu items
   static const List<String> matchMenuChoices = [
+    // 'Change Gun',
+    // 'Clear Today Times',
     'Clear Division Data',
     'Track Class',
     'Override Class',
@@ -80,6 +85,12 @@ class Constants {
 
       case 'Rimfire Pistol Optics (RFPO)':
         return 'RFPO';
+
+      case 'Rimfire Revolver Irons (RRI)':
+        return 'RRI';
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 'RRO';
 
       case 'Rimfire Rifle Irons (RFRI)':
         return 'RFRI';
@@ -133,6 +144,12 @@ class Constants {
       case 'Rimfire Pistol Optics (RFPO)':
         return 8.75;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        return 11.50;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 9.75;
+
       case 'Rimfire Rifle Irons (RFRI)':
         return 9.75;
 
@@ -180,6 +197,12 @@ class Constants {
 
       case 'Rimfire Pistol Optics (RFPO)':
         return 7.5;
+
+      case 'Rimfire Revolver Irons (RRI)':
+        return 10.0;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 8.25;
 
       case 'Rimfire Rifle Irons (RFRI)':
         return 7.5;
@@ -229,6 +252,12 @@ class Constants {
       case 'Rimfire Pistol Optics (RFPO)':
         return 7.0;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        return 9.0;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 7.75;
+
       case 'Rimfire Rifle Irons (RFRI)':
         return 7.5;
 
@@ -276,6 +305,12 @@ class Constants {
 
       case 'Rimfire Pistol Optics (RFPO)':
         return 11.5;
+
+      case 'Rimfire Revolver Irons (RRI)':
+        return 14.25;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 12.75;
 
       case 'Rimfire Rifle Irons (RFRI)':
         return 12.0;
@@ -325,6 +360,12 @@ class Constants {
       case 'Rimfire Pistol Optics (RFPO)':
         return 8.5;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        return 10.25;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 9.5;
+
       case 'Rimfire Rifle Irons (RFRI)':
         return 9.0;
 
@@ -372,6 +413,12 @@ class Constants {
 
       case 'Rimfire Pistol Optics (RFPO)':
         return 9.5;
+
+      case 'Rimfire Revolver Irons (RRI)':
+        return 12.0;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 10.5;
 
       case 'Rimfire Rifle Irons (RFRI)':
         return 9.75;
@@ -421,6 +468,12 @@ class Constants {
       case 'Rimfire Pistol Optics (RFPO)':
         return 10.0;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        return 12.0;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 11.0;
+
       case 'Rimfire Rifle Irons (RFRI)':
         return 10.0;
 
@@ -469,6 +522,12 @@ class Constants {
       case 'Rimfire Pistol Optics (RFPO)':
         return 7.5;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        return 9.0;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        return 8.25;
+
       case 'Rimfire Rifle Irons (RFRI)':
         return 7.5;
 
@@ -477,6 +536,55 @@ class Constants {
 
       case 'Single Stack (SS)':
         return 10.5;
+    }
+    return 0.0;
+  }
+
+  //Blazing
+//Showdown (102)
+  static double getPeakBlaze(String division) {
+    switch (division) {
+      case 'Carry Optics (CO)':
+        return 0.0;
+
+      case 'Iron Sight Revolver (ISR)':
+        return 0.0;
+
+      case 'Limited Optics (LO)':
+        return 0.0;
+
+      case 'Limited (LTD)':
+        return 0.0;
+
+      case 'Open (OPN)':
+        return 0.0;
+
+      case 'Optical Sight Revolver (OSR)':
+        return 0.0;
+
+      case 'Pistol Caliber Carbine Irons (PCCI)':
+        return 0.0;
+
+      case 'Pistol Caliber Carbine Optics (PCCO)':
+        return 0.0;
+
+      case 'Production (PROD)':
+        return 0.0;
+
+      case 'Rimfire Pistol Irons (RFPI)':
+        return 0.0;
+
+      case 'Rimfire Pistol Optics (RFPO)':
+        return 0.0;
+
+      case 'Rimfire Rifle Irons (RFRI)':
+        return 0.0;
+
+      case 'Rimfire Rifle Optics (RFRO)':
+        return 0.0;
+
+      case 'Single Stack (SS)':
+        return 0.0;
     }
     return 0.0;
   }

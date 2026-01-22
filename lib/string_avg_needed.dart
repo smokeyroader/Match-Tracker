@@ -51,8 +51,9 @@ class TimesNeeded extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
-            "Average String Time Goals",
+            "String Time Goals",
           ),
+          toolbarHeight: 40,
           backgroundColor: Constants.mtGreen,
           foregroundColor: Colors.white,
         ),
@@ -287,7 +288,7 @@ class TimesNeeded extends StatelessWidget {
 
 //Custom widget to reduce redundant code
 class ClassTimes extends StatelessWidget {
-  ClassTimes({
+  const ClassTimes({
     super.key,
     required this.classLetter,
     required this.time,
@@ -319,7 +320,7 @@ class ClassTimes extends StatelessWidget {
           Container(
             margin: EdgeInsets.only(left: 16),
             child: Text(
-              ('$cutNeeded'),
+              (cutNeeded),
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,

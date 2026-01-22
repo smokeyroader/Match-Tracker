@@ -1,23 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
 
-    android:versionCode='27'
-    android:versionName='2.3.0'
+    android:versionCode='31'
+    android:versionName='2.3.3'
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.precisionwrite.steelchallengeclasstracker">
+    package="com.precisionwrite.steelchallengeclasstracker"
+    >
 
-<!--    Version, name, and Sdk targets set for next version (curent
-        version is 2.2.8-->
+    <uses-sdk android:minSdkVersion="24"
+        android:targetSdkVersion="36"
+        android:maxSdkVersion="36" />
 
-    <uses-sdk android:minSdkVersion="21"
-        android:targetSdkVersion="35"
-        android:maxSdkVersion="35" />
-
-
-    <!-- io.flutter.app.FlutterApplication is an android.app.Application that
-         calls FlutterMain.startInitialization(this); in its onCreate method.
-         In most cases you can leave this as-is, but you if you want to provide
-         additional functionality it is fine to subclass or reimplement
-         FlutterApplication and put your custom class here. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
 

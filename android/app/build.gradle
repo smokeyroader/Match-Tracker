@@ -31,8 +31,12 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.precisionwrite.steelchallengeclasstracker"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "25.1.8937393"
-    compileSdkVersion 35
+//  [NDK version updated 10/30/25 to work with 16kb page size]
+//  ndkVersion = "25.1.8937393"
+//    ndkVersion = "27.0.12077973"
+    ndkVersion = "29.0.14206865"
+//    compileSdkVersion 35
+    compileSdkVersion 36
     // compileSdkVersion flutter.compileSdkVersion
 
     compileOptions {

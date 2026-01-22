@@ -39,7 +39,7 @@ class ClassTracker extends StatelessWidget {
         appBar: AppBar(
           title: const FittedBox(
             child: Text(
-              'Steel Challenge Class Tracker',
+              'Class Tracker',
             ),
           ),
           backgroundColor: Constants.mtGreen,

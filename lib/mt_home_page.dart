@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:adaptive_theme/adaptive_theme.dart';
 
 import 'match_tracker.dart';
 import 'constants.dart';
@@ -242,7 +243,7 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
                     height: 14,
                   ),
                   const Text(
-                    'Version 2.3.0',
+                    'Version 2.3.3',
                     style: TextStyle(fontSize: 16.0),
                   ),
                 ],
@@ -423,6 +424,15 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
 
         break;
 
+      case 'App Dark Mode On/Off':
+        if (AdaptiveTheme.of(context).mode.isDark) {
+          AdaptiveTheme.of(context).setLight();
+        } else {
+          AdaptiveTheme.of(context).setDark();
+        }
+
+        break;
+
       case 'Resources':
         //Navigate to the Resources page with useful links.
         Navigator.push(
@@ -452,9 +462,9 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
         showAboutDialog(
             context: context,
             applicationName: 'Steel Challenge Match Tracker',
-            applicationVersion: 'Version 2.3.0 ([Month] 2025)',
+            applicationVersion: 'Version 2.3.3 (January 2026)',
             applicationLegalese:
-                'Copyright \u00a9 2018-2025 Smokey Road Software',
+                'Copyright \u00a9 2018-2026 Smokey Road Software',
             children: <Widget>[
               const SizedBox(
                 height: 40,
@@ -465,21 +475,22 @@ class MatchTrackerHomePageState extends State<MatchTrackerHomePage> {
                 child: FittedBox(
                   fit: BoxFit.fitHeight,
                   child: GestureDetector(
-                      child: const Text(
-                        'View Privacy Policy',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            color: Colors.blue),
+                    child: const Text(
+                      'View Privacy Policy',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Colors.blue),
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return Privacy();
+                        },
                       ),
-                      onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return Privacy();
-                              },
-                            ),
-                          )),
+                    ),
+                  ),
                 ),
               )
             ]);

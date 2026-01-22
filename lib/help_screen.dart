@@ -136,8 +136,8 @@ class Help extends StatelessWidget {
                                 'times on or off. \r\n\n$bullet From the home screen menu, select “Classification Summary” '
                                 'to see your current percentage and class for every division for '
                                 'which you have a classification. \r\n\n$bullet From the home screen menu, select “App Sounds On/Off” to enable or disable app sounds. \r\n\n$bullet Select '
-                                '“Resources” from the main menu to see a list of useful links for Steel Challenge competitors.\r\n\n$bullet New with Version '
-                                ' 2.2.9: Steel Challenge Match Tracker now accommodates users who prefer to use their devices in dark mode.\r\n\n'),
+                                '“Resources” from the main menu to see a list of useful links for Steel Challenge competitors.\r\n\n$bullet New with Version 2.3.1: '
+                                ' From the home screen menu, select "App Dark Mode On/Off" to switch the screen display between light and dark modes independent of the overall platform setting.\r\n\n'),
                         TextSpan(
                           text: 'Contact Us\r\n',
                           style: TextStyle(

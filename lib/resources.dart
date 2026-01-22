@@ -30,7 +30,7 @@ class ResourcesState extends State<Resources> {
       appBar: AppBar(
         title: const FittedBox(
           child: Text(
-            'Resources for Steel Challenge Shooters',
+            'Resources',
           ),
         ),
         backgroundColor: Constants.mtGreen,

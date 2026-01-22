@@ -1,34 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:adaptive_theme/adaptive_theme.dart';
 
 import 'mt_home_page.dart';
 import 'mt_theme_data.dart';
 
-//Lock screen orientation on Android devices
-void main() {
+///Retrieve user's most recent display mode setting and lock screen orientation
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final savedThemeMode = await AdaptiveTheme.getThemeMode();
   SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]).then((_) {
-    runApp(const MyApp());
+    runApp(MyApp(savedThemeMode: savedThemeMode));
   });
 }
-
-/// This Widget is the main application widget.
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final AdaptiveThemeMode? savedThemeMode;
+  const MyApp({super.key, this.savedThemeMode});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      //Use custom Match Tracker theme (from the file mt_theme_data.dart) to accommodate
-      //users who select dark mode on their devices as well as to ensure consistency across
-      //the app and reduce the code needed to define the appearance of each element.
 
-      theme: MtThemeData.light,
-      darkTheme: MtThemeData.dark,
+    return AdaptiveTheme(
 
-      home: MatchTrackerHomePage(),
+      light: MtThemeData.light,
+      dark: MtThemeData.dark,
+      initial: savedThemeMode ?? AdaptiveThemeMode.light,
+      builder: (theme, darkTheme) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        darkTheme: darkTheme,
+        home: MatchTrackerHomePage(),
+      ),
     );
   }
 }

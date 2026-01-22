@@ -183,6 +183,14 @@ class BestStringsState extends State<BestStrings> {
         divAbbrev = 'RFPISTR';
         break;
 
+      case 'Rimfire Revolver Irons (RRI)':
+        divAbbrev = 'RRISTR';
+        break;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        divAbbrev = 'RROSTR';
+        break;
+
       case 'Open (OPN)':
         divAbbrev = 'OPNSTR';
         break;
@@ -247,9 +255,10 @@ class BestStringsState extends State<BestStrings> {
       appBar: AppBar(
         title: const FittedBox(
           child: Text(
-            'Track Best Strings',
+            'Best Strings Tracker',
           ),
         ),
+        toolbarHeight: 35,
         actions: const <Widget>[],
       ),
 
@@ -257,53 +266,44 @@ class BestStringsState extends State<BestStrings> {
       // (to account for ios keyboard that does not have a "Done" or check key).
       body: GestureDetector(
         onTap: () {
-          FocusScopeNode currentFocus = FocusScope.of(context);
-
-          if (!currentFocus.hasPrimaryFocus) {
-            currentFocus.unfocus();
-          }
+          FocusManager.instance.primaryFocus?.unfocus();
         },
         child: Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 8.0),
-          child: SingleChildScrollView(
-            child: Container(
-                margin: const EdgeInsets.all(8.0),
-                child: Column(children: <Widget>[
-                  FittedBox(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Padding(
-                          padding: const EdgeInsets.all(2.0),
-                          child: Card(
-                            color:
-                                Theme.of(context).brightness == Brightness.dark
-                                    ? Constants.mtGreen
-                                    : Colors.white,
-                            elevation: 8,
-                            shadowColor: Constants.mtGreen,
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                  top: 4, bottom: 4, left: 8, right: 8),
-                              child: Text(
-                                widget.currentDivision,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).brightness ==
-                                          Brightness.dark
-                                      ? Colors.white
-                                      : Constants.mtGreen,
-                                ),
+          child: Container(
+              margin: const EdgeInsets.all(8.0),
+              child: Column(children: <Widget>[
+                FittedBox(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsets.all(2.0),
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                                top: 4, bottom: 4, left: 8, right: 8),
+                            child: Text(
+                              widget.currentDivision,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Constants.mtGreen,
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  Container(
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Container(
                     height: 45,
                     color: Constants.mtGreen,
                     child: const Row(
@@ -361,491 +361,606 @@ class BestStringsState extends State<BestStrings> {
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          '5 to Go',
-                          widget.currBest5,
-                          widget.currClass5,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvg5,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(Colors.black, _controller5STR, _focus5STR),
+                ),  
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
                         Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStage5,
-                                  style: const TextStyle(fontSize: 16.0),
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                '5 to Go',
+                                widget.currBest5,
+                                widget.currClass5,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvg5,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(Colors.black, _controller5STR, _focus5STR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStage5,
+                                        style: const TextStyle(fontSize: 16.0),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Showdown',
+                                widget.currBestShow,
+                                widget.currClassShow,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgShow,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(
+                                  Colors.black, _controllerShowSTR, _focusShowSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageShow,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Smoke&Hope',
+                                widget.currBestSH,
+                                widget.currClassSH,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgSH,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(Colors.black, _controllerSHSTR, _focusSHSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75.0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageSH,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Outer Limits',
+                                widget.currBestOL,
+                                widget.currClassOL,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgOL,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(Colors.black, _controllerOLSTR, _focusOLSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75.0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageOL,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Accelerator',
+                                widget.currBestAcc,
+                                widget.currClassAcc,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgAcc,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(Colors.black, _controllerAccSTR, _focusAccSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageAcc,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Pendulum',
+                                widget.currBestPend,
+                                widget.currClassPend,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgPend,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(
+                                  Colors.black, _controllerPendSTR, _focusPendSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75.0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStagePend,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Speed Option',
+                                widget.currBestSpeed,
+                                widget.currClassSpeed,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgSpeed,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(
+                                  Colors.black, _controllerSpeedSTR, _focusSpeedSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageSpeed,
+                                        style: const TextStyle(fontSize: 14),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4.0),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              stageDetails(
+                                'Roundabout',
+                                widget.currBestRound,
+                                widget.currClassRound,
+                              ),
+                              SizedBox(
+                                width: 60,
+                                child: (Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      _bestAvgRound,
+                                      style: const TextStyle(fontSize: 16),
+                                      textAlign: TextAlign.left,
+                                    ),
+                                  ],
+                                )),
+                              ),
+                              TodayTime(
+                                  Colors.black, _controllerRoundSTR, _focusRoundSTR),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: SizedBox(
+                                  height: 20,
+                                  width: 75,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 4.0),
+                                    child: FittedBox(
+                                      fit: BoxFit.fitHeight,
+                                      child: Text(
+                                        bestStageRound,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                       ////////////// //Replace the folowing with new stages added in 2026
+
+                        // Padding(
+                        //   padding: const EdgeInsets.only(top: 4.0),
+                        //   child: Row(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //     children: <Widget>[
+                        //       stageDetails(
+                        //         'Provisional 1',
+                        //         widget.currBestShow,
+                        //         widget.currClassShow,
+                        //       ),
+                        //       SizedBox(
+                        //         width: 60,
+                        //         child: (Row(
+                        //           mainAxisAlignment: MainAxisAlignment.center,
+                        //           children: <Widget>[
+                        //             Text(
+                        //               _bestAvgShow,
+                        //               style: const TextStyle(fontSize: 16),
+                        //               textAlign: TextAlign.left,
+                        //             ),
+                        //           ],
+                        //         )),
+                        //       ),
+                        //       TodayTime(
+                        //           Colors.black, _controllerShowSTR, _focusShowSTR),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(right: 8.0),
+                        //         child: SizedBox(
+                        //           height: 20,
+                        //           width: 75,
+                        //           child: Padding(
+                        //             padding: const EdgeInsets.only(right: 4.0),
+                        //             child: FittedBox(
+                        //               fit: BoxFit.fitHeight,
+                        //               child: Text(
+                        //                 bestStageShow,
+                        //                 style: const TextStyle(fontSize: 16),
+                        //               ),
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
+                        // Padding(
+                        //   padding: const EdgeInsets.only(top: 4.0),
+                        //   child: Row(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //     children: <Widget>[
+                        //       stageDetails(
+                        //         'Provisional 2',
+                        //         widget.currBestShow,
+                        //         widget.currClassShow,
+                        //       ),
+                        //       SizedBox(
+                        //         width: 60,
+                        //         child: (Row(
+                        //           mainAxisAlignment: MainAxisAlignment.center,
+                        //           children: <Widget>[
+                        //             Text(
+                        //               _bestAvgShow,
+                        //               style: const TextStyle(fontSize: 16),
+                        //               textAlign: TextAlign.left,
+                        //             ),
+                        //           ],
+                        //         )),
+                        //       ),
+                        //       TodayTime(
+                        //           Colors.black, _controllerShowSTR, _focusShowSTR),
+                        //       Padding(
+                        //         padding: const EdgeInsets.only(right: 8.0),
+                        //         child: SizedBox(
+                        //           height: 20,
+                        //           width: 75,
+                        //           child: Padding(
+                        //             padding: const EdgeInsets.only(right: 4.0),
+                        //             child: FittedBox(
+                        //               fit: BoxFit.fitHeight,
+                        //               child: Text(
+                        //                 bestStageShow,
+                        //                 style: const TextStyle(fontSize: 16),
+                        //               ),
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Showdown',
-                          widget.currBestShow,
-                          widget.currClassShow,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgShow,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(
-                            Colors.black, _controllerShowSTR, _focusShowSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageShow,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Smoke&Hope',
-                          widget.currBestSH,
-                          widget.currClassSH,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgSH,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(Colors.black, _controllerSHSTR, _focusSHSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75.0,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageSH,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Outer Limits',
-                          widget.currBestOL,
-                          widget.currClassOL,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgOL,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(Colors.black, _controllerOLSTR, _focusOLSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75.0,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageOL,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Accelerator',
-                          widget.currBestAcc,
-                          widget.currClassAcc,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgAcc,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(
-                            Colors.black, _controllerAccSTR, _focusAccSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageAcc,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Pendulum',
-                          widget.currBestPend,
-                          widget.currClassPend,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgPend,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(
-                            Colors.black, _controllerPendSTR, _focusPendSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75.0,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStagePend,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Speed Option',
-                          widget.currBestSpeed,
-                          widget.currClassSpeed,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgSpeed,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(
-                            Colors.black, _controllerSpeedSTR, _focusSpeedSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageSpeed,
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        stageDetails(
-                          'Roundabout',
-                          widget.currBestRound,
-                          widget.currClassRound,
-                        ),
-                        SizedBox(
-                          width: 60,
-                          child: (Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Text(
-                                _bestAvgRound,
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.left,
-                              ),
-                            ],
-                          )),
-                        ),
-                        TodayTime(
-                            Colors.black, _controllerRoundSTR, _focusRoundSTR),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: SizedBox(
-                            height: 20,
-                            width: 75,
-                            child: Padding(
-                              padding: const EdgeInsets.only(right: 4.0),
-                              child: FittedBox(
-                                fit: BoxFit.fitHeight,
-                                child: Text(
-                                  bestStageRound,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: FittedBox(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          Container(width: 75),
-                          const SizedBox(
-                            width: 65,
-                            child: Text(
-                              'Time',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 60,
-                            child: Text(
-                              'Peak',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 75,
-                            child: Text(
-                              '%Peak',
-                              style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w900),
-                            ),
-                          ),
-                          const SizedBox(
-                            width: 65,
-                            child: Text(
-                              'Class',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ),
-                        ],
+                ),
+
+
+                Padding(
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Column(
+                    children: [
+                      Divider(
+                        color: Colors.grey, // Color of the line
+                        height: 4, // The height of the divider, including padding above and below
+                        thickness: 1, // The actual thickness of the line
+                        indent: 20, // Left padding (indent)
+                        endIndent: 20, // Right padding (endIndent)
                       ),
-                    ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          const SizedBox(
-                            width: 65,
-                            child: Text(
-                              'Best Match',
-                              textAlign: TextAlign.left,
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 65,
-                            child: Text(
-                              bestMatchTime,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 65,
-                            child: Text(
-                              totPeak,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 65,
-                            child: Text(
-                              matchPct,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 55,
-                            child: Text(
-                              bestMatchClass,
-                              style: const TextStyle(fontSize: 16),
-                              textAlign: TextAlign.left,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: <Widget>[
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: ElevatedButton(
+                      FittedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: <Widget>[
+                            Container(width: 75),
+                            const SizedBox(
+                              width: 65,
                               child: Text(
-                                'Clear',
+                                'Time',
                                 style: TextStyle(
-                                  color: Theme.of(context).brightness ==
-                                          Brightness.dark
-                                      ? Colors.white
-                                      : Constants.mtGreen,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
-                              onPressed: () {
-                                _clearBestSingles();
-                              },
                             ),
-                          ),
-                        ],
-                      )
+                            const SizedBox(
+                              width: 60,
+                              child: Text(
+                                'Peak',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 75,
+                              child: Text(
+                                '%Peak',
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 65,
+                              child: Text(
+                                'Class',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ])),
-          ),
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        const SizedBox(
+                          width: 65,
+                          child: Text(
+                            'Best Match',
+                            textAlign: TextAlign.left,
+                            style: TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 65,
+                          child: Text(
+                            bestMatchTime,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 65,
+                          child: Text(
+                            totPeak,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 65,
+                          child: Text(
+                            matchPct,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 55,
+                          child: Text(
+                            bestMatchClass,
+                            style: const TextStyle(fontSize: 16),
+                            textAlign: TextAlign.left,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: ElevatedButton(
+                            child: Text(
+                              'Clear',
+                              style: TextStyle(
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Constants.mtGreen,
+                              ),
+                            ),
+                            onPressed: () {
+                              _clearBestSingles();
+                            },
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ])),
         ),
       ),
     );

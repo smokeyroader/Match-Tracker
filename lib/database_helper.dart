@@ -18,6 +18,8 @@ const String table11Name = 'CO';
 const String table12Name = 'ISR';
 const String table13Name = 'OSR';
 const String table28Name = 'LO';
+const String table30Name = 'RRI';
+const String table31Name = 'RRO';
 
 const String table14Name = "PRODSTR";
 const String table15Name = "LTDSTR";
@@ -33,6 +35,8 @@ const String table24Name = "COSTR";
 const String table25Name = "ISRSTR";
 const String table26Name = "OSRSTR";
 const String table29Name = 'LOSTR';
+const String table32Name = 'RRISTR';
+const String table33Name = 'RROSTR';
 
 const String columnId = '_id';
 const String column5 = 'FiveToGo';
@@ -198,7 +202,7 @@ class DatabaseHelper {
   // This is the actual database filename that is saved in the docs directory.
   static const _databaseName = 'MatchTracker.db';
   // Increment this version when you need to change the schema.
-  static const _databaseVersion = 2;
+  static const _databaseVersion = 3;
 
   // Make this a singleton class.
   DatabaseHelper._privateConstructor();
@@ -244,6 +248,11 @@ class DatabaseHelper {
     await db.execute('CREATE TABLE $table13Name ($creationStagesTable)');
     //Table added in upgrading database from version 1 to version 2 (adding LO division)
     await db.execute('CREATE TABLE $table28Name ($creationStagesTable)');
+    //Tables added in upgrading database from version 2 to version 3 (adding RRI and RRO divisions)
+    await db.execute('CREATE TABLE $table30Name ($creationStagesTable)');
+    await db.execute('CREATE TABLE $table31Name ($creationStagesTable)');
+
+
 
     //Create tables for best string times
     await db.execute('CREATE TABLE $table14Name ($creationStringsTable)');
@@ -261,8 +270,11 @@ class DatabaseHelper {
     await db.execute('CREATE TABLE $table26Name ($creationStringsTable)');
     //Table added in upgrading database from version 1 to version 2 (adding LO division)
     await db.execute('CREATE TABLE $table29Name ($creationStringsTable)');
+    //Tables added in upgrading database from version 2 to version 3 (adding RRI and RRO divisions)
+    await db.execute('CREATE TABLE $table32Name ($creationStringsTable)');
 
-    await db.execute('CREATE TABLE $table27Name($creationMatchRecord)');
+
+    await db.execute('CREATE TABLE $table33Name($creationMatchRecord)');
 
   }
 
@@ -272,14 +284,27 @@ class DatabaseHelper {
   //Provide for any current and subsequent upgrades
     switch (oldVersion) {
       case 1:
-        //Add stage and string tables for Limited Optics division when
-       // updating from version 1 to version 2 or to subsequent versions
+        //Add stage and string tables for LO, RRI, and RRO divisions when
+       // updating from version 1 to subsequent versions
           await db.execute('CREATE TABLE $table28Name ($creationStagesTable)');
           await db.execute('CREATE TABLE $table29Name ($creationStringsTable)');
+          await db.execute('CREATE TABLE $table30Name ($creationStagesTable)');
+          await db.execute('CREATE TABLE $table31Name ($creationStagesTable)');
+
+          await db.execute('CREATE TABLE $table32Name ($creationStringsTable)');
+          await db.execute('CREATE TABLE $table33Name ($creationStringsTable)');
+
           break;
+
       case 2:
-        //Add any changes for updating from version 2 to version 3.
-       // Add these changes to case 1 to handle upgrades from version 1 to version 3
+      //Add stage and string tables for RRI and RRO divisions when
+      // updating from version 2 to subsequent versions
+        await db.execute('CREATE TABLE $table30Name ($creationStagesTable)');
+        await db.execute('CREATE TABLE $table31Name ($creationStagesTable)');
+
+        await db.execute('CREATE TABLE $table32Name ($creationStringsTable)');
+        await db.execute('CREATE TABLE $table33Name ($creationStringsTable)');
+
       break;
 
   }

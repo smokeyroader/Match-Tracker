@@ -70,6 +70,14 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
   String div14Pct = '';
   String div14Class = '';
 
+  String div15 = '';
+  String div15Pct = '';
+  String div15Class = '';
+
+  String div16 = '';
+  String div16Pct = '';
+  String div16Class = '';
+
   String fnOverride = '';
 
   //Call method to find and display all of the user's current classifications
@@ -86,6 +94,8 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
     __getSummary('Production (PROD)');
     __getSummary('Rimfire Pistol Irons (RFPI)');
     __getSummary('Rimfire Pistol Optics (RFPO)');
+    __getSummary('Rimfire Revolver Irons (RRI)');
+    __getSummary('Rimfire Revolver Optics (RRO)');
     __getSummary('Rimfire Rifle Irons (RFRI)');
     __getSummary('Rimfire Rifle Optics (RFRO)');
     __getSummary('Single Stack (SS)');
@@ -100,12 +110,13 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
         title: const FittedBox(
           child: Text('Classification Summary'),
         ),
+        toolbarHeight: 35,
       ),
-      body: SingleChildScrollView(
+      body: Center(
         child: Column(
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.only(top: 8.0),
+              padding: const EdgeInsets.only(top: 12.0),
               child: Container(
                 height: 20.0,
                 color: Constants.mtGreen,
@@ -144,343 +155,435 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div1),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div1Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div1Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div1),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div1Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(
-                      contents: div1Class,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(
+                              contents: div2,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(
+                              contents: div2Pct,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div2Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div3),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(
+                              contents: div3Pct,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div3Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(
-                      contents: div2,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div4),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div4Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div4Class),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(
-                      contents: div2Pct,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div5),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div5Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div5Class),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(
-                      contents: div2Class,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div6),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(
+                              contents: div6Pct,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div6Class),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div7),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div7Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div7Class),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div3),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(
-                      contents: div3Pct,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div8),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div8Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div8Class),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(
-                      contents: div3Class,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(
+                              contents: div9,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div9Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div9Class),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div10),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div10Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div10Class),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div4),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div4Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div4Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div11),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div11Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div11Class),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div5),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div5Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div5Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div12),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div12Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(contents: div12Class),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div6),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(
-                      contents: div6Pct,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div13),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div13Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div13Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div6Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div14),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div14Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div14Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div7),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div7Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div7Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div15),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div15Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div15Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(contents: div8),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div8Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div8Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 4.0,
+                            ),
+                            child: DivisionContainer(contents: div16),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: DivisionContainer(contents: div16Pct),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 16.0),
+                            child: DivisionContainer(
+                              contents: div16Class,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: DivisionContainer(
-                      contents: div9,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div9Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div9Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
-                    ),
-                    child: DivisionContainer(contents: div10),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div10Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div10Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
-                    ),
-                    child: DivisionContainer(contents: div11),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div11Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div11Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
-                    ),
-                    child: DivisionContainer(contents: div12),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div12Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(contents: div12Class),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: 4.0,
-                    ),
-                    child: DivisionContainer(contents: div13),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8.0),
-                    child: DivisionContainer(contents: div13Pct),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: DivisionContainer(
-                      contents: div13Class,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(
               padding: EdgeInsets.only(top: 4.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  SizedBox(
-                    width: 50.0,
-                    height: 22.0,
-                    child: FittedBox(
-                      child: Text(
-                        'GM',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white
-                              : Constants.mtGreen,
-                        ),
-                      ),
-                    ),
+              child: Column(
+                children: [
+                  Divider(
+                    color: Colors.grey, // Color of the line
+                    height: 4, // The height of the divider, including padding above and below
+                    thickness: 1, // The actual thickness of the line
+                    indent: 20, // Left padding (indent)
+                    endIndent: 20, // Right padding (endIndent)
                   ),
-                  SizedBox(
-                    width: 85.0,
-                    height: 20.0,
-                    child: FittedBox(
-                      child: Text(
-                        '>= 95%',
-                        style: TextStyle(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white
-                              : Constants.mtGreen,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+
+                      SizedBox(
+                        width: 50.0,
+                        height: 22.0,
+                        child: FittedBox(
+                          child: Text(
+                            'GM',
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : Constants.mtGreen,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      SizedBox(
+                        width: 85.0,
+                        height: 20.0,
+                        child: FittedBox(
+                          child: Text(
+                            '>= 95%',
+                            style: TextStyle(
+                              color: Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : Constants.mtGreen,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -760,6 +863,20 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
           overriddenClass = value;
         });
         break;
+
+      case 'Rimfire Revolver Irons (RRI)':
+        divAbbrev = 'RRI';
+        _getClassOverride('Rimfire Revolver Irons (RRI)').then((value) {
+          overriddenClass = value;
+        });
+        break;
+
+      case 'Rimfire Revolver Optics (RRO)':
+        divAbbrev = 'RRO';
+        _getClassOverride('Rimfire Revolver Optics (RRO)').then((value) {
+          overriddenClass = value;
+        });
+        break;
     }
 
     // Get the number of rows in the division table to avoid a null result and
@@ -944,6 +1061,24 @@ class ClassificationSummaryState extends State<ClassificationSummary> {
             fnOverride = '*Overridden Class';
           } else {
             div14Class = _calcClass(totalPeak, totalBest);
+          }
+        }else if (div15 == '') {
+          div15 = divAbbrev;
+          div15Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
+          if (overriddenClass != '') {
+            div15Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
+          } else {
+            div15Class = _calcClass(totalPeak, totalBest);
+          }
+        }else if (div16 == '') {
+          div16 = divAbbrev;
+          div16Pct = ((totalPeak / totalBest) * 100).toStringAsFixed(2);
+          if (overriddenClass != '') {
+            div16Class = '$overriddenClass*';
+            fnOverride = '*Overridden Class';
+          } else {
+            div16Class = _calcClass(totalPeak, totalBest);
           }
         }
       });

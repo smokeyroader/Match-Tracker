@@ -8,9 +8,14 @@ class MtThemeData {
     useMaterial3: true,
     brightness: Brightness.light,
     appBarTheme: AppBarTheme(
-      color: Constants.mtGreen,
+      backgroundColor: Constants.mtGreen,
       elevation: 10,
       foregroundColor: Colors.white,
+      shadowColor: Constants.mtGreen,
+    ),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 8,
       shadowColor: Constants.mtGreen,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -30,7 +35,7 @@ class MtThemeData {
         ),
       ),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(
@@ -53,7 +58,7 @@ class MtThemeData {
       contentTextStyle: TextStyle(
         color: Colors.white,
         fontSize: 16,
-        fontWeight: FontWeight.bold,
+        // fontWeight: FontWeight.bold,
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -72,10 +77,15 @@ class MtThemeData {
     useMaterial3: true,
     brightness: Brightness.dark,
     appBarTheme: AppBarTheme(
-      color: Constants.mtGreen,
+      backgroundColor: Constants.mtGreen,
       elevation: 5,
       foregroundColor: Colors.white,
       shadowColor: Colors.grey[500],
+    ),
+    cardTheme: CardThemeData(
+      color: Constants.mtGreen,
+      elevation: 4,
+      shadowColor: Colors.white,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -94,7 +104,7 @@ class MtThemeData {
         ),
       ),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       backgroundColor: Colors.grey[900],
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(
